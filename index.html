@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Precios de la tienda</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Precios">
+<style>
+/* ===== 1. DISEÑO ===== */
+:root { color-scheme: light; }
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; background: #ffffff; color: #1b1b1b; font: 20px/1.35 -apple-system, Roboto, sans-serif; }
+h1 { margin: 0; font-size: 28px; line-height: 1.2; }
+p { margin: 0; }
+section {
+  min-height: 100vh; min-height: 100dvh; max-width: 640px; margin: 0 auto;
+  display: flex; flex-direction: column; gap: 14px;
+  padding: calc(16px + env(safe-area-inset-top)) 16px calc(16px + env(safe-area-inset-bottom));
+}
+button, input { font: inherit; border-radius: 14px; }
+button { min-height: 60px; padding: 8px 14px; border: 2px solid #1b1b1b; background: #ffffff; color: #1b1b1b; font-weight: 700; touch-action: manipulation; }
+button:focus-visible, input:focus-visible { outline: 4px solid #0b5a8a; outline-offset: 2px; }
+.amarillo { background: #ffd21f; min-height: 88px; font-size: 30px; }
+.verde { background: #0b6b3a; border-color: #0b6b3a; color: #ffffff; min-height: 72px; font-size: 24px; }
+.fila { display: flex; gap: 10px; }
+.fila > * { flex: 1; min-width: 0; }
+.abajo { margin-top: auto; position: sticky; bottom: 0; background: #ffffff; padding: 10px 0; display: flex; flex-direction: column; gap: 10px; }
+.total { background: #0b6b3a; color: #ffffff; border-radius: 16px; padding: 12px 18px; }
+.total strong { display: block; font-size: 52px; line-height: 1.1; }
+ul { list-style: none; margin: 0; padding: 0; }
+li { border-bottom: 1px solid #c9c9c9; padding: 12px 0; }
+.nombre { font-weight: 700; overflow-wrap: anywhere; }
+.cuenta { display: flex; align-items: center; gap: 10px; margin-top: 6px; }
+.cuenta button { width: 56px; min-height: 52px; font-size: 28px; padding: 0; }
+.cuenta b { min-width: 36px; text-align: center; font-size: 26px; }
+.cuenta span { margin-left: auto; font-weight: 700; font-size: 24px; }
+.precio { width: 100%; display: flex; justify-content: space-between; align-items: center; gap: 10px; min-height: 96px; border-color: #0b6b3a; }
+.precio strong { font-size: 40px; white-space: nowrap; }
+.lugar { background: #fff3bf; border-radius: 14px; padding: 12px 16px; }
+.resultado { width: 100%; text-align: left; border: 0; padding: 4px 0; }
+.camara { position: relative; border-radius: 18px; overflow: hidden; background: #1b1b1b; height: 58vh; }
+.camara video { width: 100%; height: 100%; object-fit: cover; display: block; }
+.camara div { position: absolute; left: 8%; right: 8%; top: 32%; height: 36%; border: 4px solid #ffd21f; border-radius: 14px; }
+.billetes { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.billetes button { min-height: 76px; font-size: 26px; }
+.vuelto { text-align: center; font-size: 26px; }
+.vuelto strong { display: block; font-size: 60px; line-height: 1.2; }
+form { display: flex; flex-direction: column; gap: 12px; }
+label { display: flex; flex-direction: column; gap: 4px; font-weight: 700; }
+label.lado { flex-direction: row; align-items: center; justify-content: space-between; }
+label.lado input { width: 55%; }
+input { width: 100%; min-height: 56px; padding: 8px 14px; border: 2px solid #6b6b6b; background: #ffffff; color: #1b1b1b; }
+.error { color: #a31515; font-weight: 700; }
+</style>
+</head>
+<body>
+
+<!-- ===== 2. PANTALLAS (solo se ve una a la vez) ===== -->
+
+<section id="cuenta">
+  <div class="total">Total<strong id="total">L 0.00</strong></div>
+  <p id="sinProductos">Presione ESCANEAR para empezar.</p>
+  <ul id="lineas"></ul>
+  <div class="abajo">
+    <button class="amarillo" id="btnEscanear">ESCANEAR</button>
+    <div class="fila">
+      <button id="btnBuscar">Buscar</button>
+      <button id="btnCobrar">Cobrar</button>
+      <button id="btnLista">Lista</button>
+    </div>
+  </div>
+</section>
+
+<section id="camara" hidden>
+  <h1>Apunte al código de barras</h1>
+  <div class="camara"><video id="video" playsinline muted></video><div></div></div>
+  <p id="mensajeCamara" role="status"></p>
+  <div class="abajo">
+    <button id="btnSinCodigo">No tiene código: buscar</button>
+    <button data-ir="cuenta">Regresar</button>
+  </div>
+</section>
+
+<section id="producto" hidden>
+  <h1 id="verNombre"></h1>
+  <p class="lugar" id="verLugar"></p>
+  <p>Toque el precio para sumarlo:</p>
+  <div id="verPrecios" style="display:flex;flex-direction:column;gap:10px"></div>
+  <div class="abajo">
+    <button id="btnOtro">Escanear otro</button>
+    <div class="fila">
+      <button id="btnEditar">Cambiar datos</button>
+      <button data-ir="cuenta">Regresar</button>
+    </div>
+  </div>
+</section>
+
+<section id="buscar" hidden>
+  <h1 id="tituloBuscar">Buscar producto</h1>
+  <input id="texto" type="search" placeholder="Escriba el nombre" aria-label="Nombre del producto" autocomplete="off">
+  <ul id="resultados"></ul>
+  <div class="abajo">
+    <button id="btnNuevo">Agregar producto nuevo</button>
+    <button data-ir="cuenta">Regresar</button>
+  </div>
+</section>
+
+<section id="editar" hidden>
+  <h1 id="tituloEditar"></h1>
+  <p id="verCodigo"></p>
+  <button id="btnLigar">Ya existe, solo cambió el código</button>
+  <form id="formulario">
+    <label>Nombre<input id="nombre" autocomplete="off"></label>
+    <label>¿Dónde está?<input id="lugar" autocomplete="off" placeholder="Estante 3, arriba"></label>
+    <p>Llene solo los precios que use:</p>
+    <div id="cajasPrecio" style="display:flex;flex-direction:column;gap:10px"></div>
+    <p class="error" id="error" role="alert"></p>
+    <button class="verde" type="submit">GUARDAR</button>
+  </form>
+  <button id="btnBorrar">Borrar producto</button>
+  <button data-ir="cuenta">Regresar</button>
+</section>
+
+<section id="cobro" hidden>
+  <div class="total">Total<strong id="totalCobro"></strong></div>
+  <h1>¿Con cuánto le pagaron?</h1>
+  <div class="billetes" id="billetes"></div>
+  <p class="vuelto" id="vuelto" role="status"></p>
+  <div class="abajo">
+    <button class="verde" id="btnSiguiente">SIGUIENTE CLIENTE</button>
+    <button data-ir="cuenta">Regresar</button>
+  </div>
+</section>
+
+<section id="lista" hidden>
+  <h1>Lista de precios</h1>
+  <p id="cuantos"></p>
+  <p>Envíe la lista para guardar una copia o para pasarla a otro celular.</p>
+  <button class="verde" id="btnEnviar">Enviar la lista</button>
+  <button id="btnRecibir">Recibir una lista</button>
+  <input id="archivo" type="file" accept=".txt,text/plain" hidden>
+  <p id="mensajeLista" role="status"></p>
+  <div class="abajo"><button data-ir="cuenta">Regresar</button></div>
+</section>
+
+<!-- Lector de códigos de barras -->
+<script src="https://cdn.jsdelivr.net/npm/barcode-detector@3.2.6/dist/iife/ponyfill.js"></script>
+
+<script>
+// ===== 3. DATOS =====
+const FORMAS = ["Unidad", "Docena", "Caja", "Libra", "Media libra"];
+const BILLETES = [20, 50, 100, 200, 500, 1000];
+
+let productos = leer("productos", []);   // todos los precios
+let cuenta = leer("cuenta", []);         // lo que lleva el cliente
+let actual = null;                       // producto que se está viendo
+let codigoNuevo = "";                    // código que no se encontró
+let ligando = false;                     // true: buscar para agregarle un código
+
+function leer(nombre, vacio) {
+  try { return JSON.parse(localStorage.getItem(nombre)) || vacio; }
+  catch { return vacio; }
+}
+
+function guardar() {
+  try {
+    localStorage.setItem("productos", JSON.stringify(productos));
+    localStorage.setItem("cuenta", JSON.stringify(cuenta));
+    return true;
+  } catch { return false; }
+}
+
+// ===== 4. AYUDAS =====
+const ver = (id) => document.getElementById(id);
+const dinero = (n) => "L " + n.toFixed(2);
+
+function crear(etiqueta, texto, clase) {
+  const cosa = document.createElement(etiqueta);
+  if (texto !== undefined) cosa.textContent = texto;
+  if (clase) cosa.className = clase;
+  return cosa;
+}
+
+function boton(texto, alTocar, clase) {
+  const b = crear("button", texto, clase);
+  b.type = "button";
+  b.onclick = alTocar;
+  return b;
+}
+
+function ir(pantalla) {
+  for (const s of document.querySelectorAll("section")) s.hidden = s.id !== pantalla;
+  if (pantalla !== "camara") apagarCamara();
+  if (pantalla === "cuenta") { ligando = false; mostrarCuenta(); }
+  scrollTo(0, 0);
+}
+
+// Quita tildes y mayúsculas: "Azúcar" y "azucar" son iguales
+const simple = (t) => t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+
+// ===== 5. CUENTA =====
+const sumar = () => cuenta.reduce((t, x) => t + x.valor * x.cantidad, 0);
+
+function mostrarCuenta() {
+  ver("total").textContent = dinero(sumar());
+  ver("sinProductos").hidden = cuenta.length > 0;
+  ver("btnCobrar").disabled = cuenta.length === 0;
+  ver("lineas").replaceChildren(...cuenta.map((x) => {
+    const li = crear("li");
+    const abajo = crear("div", undefined, "cuenta");
+    const menos = boton("−", () => cambiar(x, -1));
+    const mas = boton("+", () => cambiar(x, 1));
+    menos.ariaLabel = "Quitar uno de " + x.nombre;
+    mas.ariaLabel = "Agregar uno de " + x.nombre;
+    abajo.append(menos, crear("b", x.cantidad), mas, crear("span", dinero(x.valor * x.cantidad)));
+    li.append(crear("div", x.nombre, "nombre"), crear("div", x.forma + " a " + dinero(x.valor)), abajo);
+    return li;
+  }));
+}
+
+function cambiar(x, cuanto) {
+  x.cantidad += cuanto;
+  if (x.cantidad === 0) cuenta = cuenta.filter((y) => y !== x);
+  guardar();
+  mostrarCuenta();
+}
+
+function agregar(producto, forma) {
+  const valor = producto.precios[forma];
+  const ya = cuenta.find((x) => x.id === producto.id && x.forma === forma && x.valor === valor);
+  if (ya) ya.cantidad += 1;
+  else cuenta.unshift({ id: producto.id, nombre: producto.nombre, forma, valor, cantidad: 1 });
+  guardar();
+  ir("cuenta");
+}
+
+// ===== 6. CÁMARA =====
+let camara = null;
+let lector = null;
+let turno = 0;   // cambia cada vez que se prende o apaga la cámara
+
+async function escanear() {
+  ir("camara");
+  apagarCamara();
+  const miTurno = turno;
+  ver("mensajeCamara").textContent = "Abriendo la cámara…";
+  try {
+    lector ??= new BarcodeDetectionAPI.BarcodeDetector({
+      formats: ["ean_13", "ean_8", "upc_a", "upc_e", "code_128", "itf", "qr_code"],
+    });
+    const nueva = await navigator.mediaDevices.getUserMedia({
+      video: { facingMode: "environment", width: { ideal: 1280 }, height: { ideal: 720 } },
+    });
+    if (miTurno !== turno) { nueva.getTracks().forEach((t) => t.stop()); return; }
+    camara = nueva;
+    ver("video").srcObject = camara;
+    await ver("video").play();
+    ver("mensajeCamara").textContent = "Acerque el producto y no lo mueva.";
+    buscarCodigo(miTurno);
+  } catch (e) {
+    if (miTurno !== turno) return;
+    ver("mensajeCamara").textContent = e.name === "NotAllowedError"
+      ? "Falta el permiso de la cámara. Actívelo en los ajustes del navegador."
+      : "No se pudo abrir la cámara (" + e.name + "). La página debe empezar con https.";
+  }
+}
+
+async function buscarCodigo(miTurno) {
+  let anterior = "";
+  while (miTurno === turno) {
+    try {
+      const [hallado] = await lector.detect(ver("video"));
+      if (miTurno !== turno) return;
+      const codigo = hallado ? arreglar(hallado.rawValue) : "";
+      // Se acepta solo si se lee igual dos veces seguidas
+      if (codigo && codigo === anterior) return codigoLeido(codigo);
+      anterior = codigo;
+    } catch (e) {
+      if (miTurno !== turno) return;
+      ver("mensajeCamara").textContent = "El lector no cargó. Revise el internet.";
+    }
+    await new Promise((listo) => setTimeout(listo, 120));
+  }
+}
+
+// Un mismo código puede leerse con o sin un 0 al inicio
+const arreglar = (c) => (/^0\d{12}$/.test(c) ? c.slice(1) : c);
+
+function apagarCamara() {
+  turno += 1;
+  if (camara) camara.getTracks().forEach((t) => t.stop());
+  camara = null;
+  ver("video").srcObject = null;
+}
+
+function codigoLeido(codigo) {
+  const producto = productos.find((p) => p.codigos.includes(codigo));
+  if (producto) verProducto(producto);
+  else editar(null, codigo);
+}
+
+// Si salen de la aplicación, la cámara se apaga
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden && !ver("camara").hidden) ir("cuenta");
+});
+
+// ===== 7. VER Y BUSCAR =====
+function verProducto(producto) {
+  actual = producto;
+  ver("verNombre").textContent = producto.nombre;
+  ver("verLugar").textContent = "Está en: " + producto.lugar;
+  ver("verLugar").hidden = !producto.lugar;
+  const formas = FORMAS.filter((f) => producto.precios[f]);
+  ver("verPrecios").replaceChildren(...formas.map((f) => {
+    const b = boton(undefined, () => agregar(producto, f), "precio");
+    b.append(crear("span", f), crear("strong", dinero(producto.precios[f])));
+    return b;
+  }));
+  ir("producto");
+}
+
+function abrirBuscar(paraLigar) {
+  ligando = paraLigar;
+  ver("tituloBuscar").textContent = ligando ? "¿Cuál producto es?" : "Buscar producto";
+  ver("btnNuevo").hidden = ligando;
+  ver("texto").value = "";
+  mostrarResultados();
+  ir("buscar");
+}
+
+function mostrarResultados() {
+  const palabras = simple(ver("texto").value).split(" ");
+  const hallados = productos
+    .filter((p) => palabras.every((w) => simple(p.nombre).includes(w)))
+    .sort((a, b) => a.nombre.localeCompare(b.nombre))
+    .slice(0, 50);
+  ver("resultados").replaceChildren(...hallados.map((p) => {
+    const li = crear("li");
+    const b = boton(undefined, () => (ligando ? ligar(p) : verProducto(p)), "resultado");
+    const precios = FORMAS.filter((f) => p.precios[f]).map((f) => f + " " + dinero(p.precios[f]));
+    b.append(crear("div", p.nombre, "nombre"), crear("div", precios.join(" · ")));
+    b.lastChild.style.fontWeight = "400";
+    li.append(b);
+    return li;
+  }));
+  if (!hallados.length) ver("resultados").append(crear("li", "No hay productos con ese nombre."));
+}
+
+function ligar(producto) {
+  producto.codigos.push(codigoNuevo);
+  producto.cambio = Date.now();
+  guardar();
+  ligando = false;
+  verProducto(producto);
+}
+
+// ===== 8. AGREGAR Y CAMBIAR PRODUCTOS =====
+ver("cajasPrecio").append(...FORMAS.map((f, i) => {
+  const l = crear("label", f, "lado");
+  const caja = crear("input");
+  caja.id = "precio" + i;
+  caja.inputMode = "decimal";
+  caja.placeholder = "0.00";
+  caja.autocomplete = "off";
+  l.append(caja);
+  return l;
+}));
+
+function editar(producto, codigo) {
+  actual = producto;
+  codigoNuevo = codigo;
+  const codigos = producto ? producto.codigos.join(", ") : codigo;
+  ver("tituloEditar").textContent = producto ? "Cambiar datos" : "Producto nuevo";
+  ver("verCodigo").textContent = codigos ? "Código: " + codigos : "Sin código de barras";
+  ver("btnLigar").hidden = !!producto || !codigo || !productos.length;
+  ver("btnBorrar").hidden = !producto;
+  ver("btnBorrar").textContent = "Borrar producto";
+  ver("nombre").value = producto ? producto.nombre : "";
+  ver("lugar").value = producto ? producto.lugar : "";
+  FORMAS.forEach((f, i) => { ver("precio" + i).value = producto?.precios[f] ?? ""; });
+  ver("error").textContent = "";
+  ir("editar");
+}
+
+ver("formulario").onsubmit = (evento) => {
+  evento.preventDefault();
+  const nombre = ver("nombre").value.trim();
+  const precios = {};
+  for (const [i, f] of FORMAS.entries()) {
+    const escrito = ver("precio" + i).value.trim().replace(",", ".");
+    if (!escrito) continue;
+    if (!/^\d+(\.\d{1,2})?$/.test(escrito) || Number(escrito) === 0) {
+      ver("error").textContent = "Revise el precio de " + f + ". Ejemplo: 12.50";
+      return;
+    }
+    precios[f] = Number(escrito);
+  }
+  if (!nombre) { ver("error").textContent = "Falta el nombre."; return; }
+  if (!Object.keys(precios).length) { ver("error").textContent = "Falta al menos un precio."; return; }
+
+  const producto = actual || {
+    id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+    codigos: codigoNuevo ? [codigoNuevo] : [],
+  };
+  Object.assign(producto, { nombre, lugar: ver("lugar").value.trim(), precios, cambio: Date.now() });
+  if (!actual) productos.push(producto);
+  if (!guardar()) { ver("error").textContent = "No se pudo guardar en este celular."; return; }
+  verProducto(producto);
+};
+
+// Para borrar hay que tocar dos veces
+ver("btnBorrar").onclick = () => {
+  if (ver("btnBorrar").textContent === "Borrar producto") {
+    ver("btnBorrar").textContent = "Toque otra vez para borrar";
+    return;
+  }
+  productos = productos.filter((p) => p !== actual);
+  guardar();
+  ir("cuenta");
+};
+
+// ===== 9. COBRAR =====
+function cobrar() {
+  const total = sumar();
+  ver("totalCobro").textContent = dinero(total);
+  ver("vuelto").replaceChildren();
+  const pagar = (pago) => ver("vuelto").replaceChildren(
+    pago === total ? "Pago exacto" : "Entregue de vuelto",
+    crear("strong", dinero(pago - total)));
+  ver("billetes").replaceChildren(
+    boton("Exacto", () => pagar(total)),
+    ...BILLETES.filter((b) => b > total).map((b) => boton("L " + b, () => pagar(b))));
+  ir("cobro");
+}
+
+ver("btnSiguiente").onclick = () => { cuenta = []; guardar(); ir("cuenta"); };
+
+// ===== 10. ENVIAR Y RECIBIR LA LISTA =====
+function abrirLista() {
+  ver("cuantos").textContent = "Productos guardados: " + productos.length;
+  ver("mensajeLista").textContent = "";
+  ir("lista");
+}
+
+ver("btnEnviar").onclick = async () => {
+  const archivo = new File([JSON.stringify(productos)], "precios.txt", { type: "text/plain" });
+  if (navigator.canShare?.({ files: [archivo] })) {
+    try { await navigator.share({ files: [archivo] }); } catch { /* canceló */ }
+    return;
+  }
+  const enlace = crear("a");
+  enlace.href = URL.createObjectURL(archivo);
+  enlace.download = "precios.txt";
+  enlace.click();
+};
+
+ver("btnRecibir").onclick = () => ver("archivo").click();
+
+ver("archivo").onchange = async () => {
+  const [archivo] = ver("archivo").files;
+  if (!archivo) return;
+  let mensaje;
+  try {
+    const cambios = juntar(JSON.parse(await archivo.text()));
+    mensaje = guardar() ? "Listo. Productos nuevos o cambiados: " + cambios : "No se pudo guardar en este celular.";
+  } catch { mensaje = "Ese archivo no es una lista de precios."; }
+  abrirLista();
+  ver("mensajeLista").textContent = mensaje;
+  ver("archivo").value = "";
+};
+
+// Si un producto está en los dos celulares, gana el cambio más reciente
+function juntar(recibidos) {
+  const bien = (p) => p && typeof p.id === "string" && typeof p.nombre === "string" &&
+    typeof p.lugar === "string" && Array.isArray(p.codigos) && Number.isFinite(p.cambio) &&
+    p.precios && Object.values(p.precios).every(Number.isFinite);
+  if (!Array.isArray(recibidos) || !recibidos.every(bien)) throw new Error("lista mala");
+  let cambios = 0;
+  for (const nuevo of recibidos) {
+    const lugar = productos.findIndex((p) => p.id === nuevo.id ||
+      p.codigos.some((c) => nuevo.codigos.includes(c)));
+    if (lugar < 0) productos.push(nuevo);
+    else if (nuevo.cambio > productos[lugar].cambio) {
+      nuevo.codigos = [...new Set([...productos[lugar].codigos, ...nuevo.codigos])];
+      productos[lugar] = nuevo;
+    } else continue;
+    cambios += 1;
+  }
+  return cambios;
+}
+
+// ===== 11. BOTONES =====
+ver("btnEscanear").onclick = escanear;
+ver("btnOtro").onclick = escanear;
+ver("btnBuscar").onclick = () => abrirBuscar(false);
+ver("btnSinCodigo").onclick = () => abrirBuscar(false);
+ver("btnLigar").onclick = () => abrirBuscar(true);
+ver("btnNuevo").onclick = () => editar(null, "");
+ver("btnEditar").onclick = () => editar(actual, "");
+ver("btnCobrar").onclick = cobrar;
+ver("btnLista").onclick = abrirLista;
+ver("texto").oninput = mostrarResultados;
+for (const b of document.querySelectorAll("[data-ir]")) b.onclick = () => ir(b.dataset.ir);
+
+navigator.storage?.persist?.();   // pide al celular no borrar los precios
+mostrarCuenta();
+</script>
+</body>
+</html>
