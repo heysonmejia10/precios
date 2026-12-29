@@ -111,7 +111,7 @@ input { width: 100%; min-height: 56px; padding: 8px 14px; border: 2px solid #6b6
 <section id="editar" hidden>
   <h1 id="tituloEditar"></h1>
   <p id="verCodigo"></p>
-  <button id="btnLigar">Ya existe, solo cambió el código</button>
+  <ul id="codigos"></ul>
   <form id="formulario">
     <label>Nombre<input id="nombre" autocomplete="off"></label>
     <label>¿Dónde está?<input id="lugar" autocomplete="off" placeholder="Estante 3, arriba"></label>
@@ -120,6 +120,10 @@ input { width: 100%; min-height: 56px; padding: 8px 14px; border: 2px solid #6b6
     <p class="error" id="error" role="alert"></p>
     <button class="verde" type="submit">GUARDAR</button>
   </form>
+  <div id="ligar">
+    <p>¿Este producto ya lo había guardado con otro código?</p>
+    <button id="btnLigar" style="width:100%;margin-top:8px">Buscarlo en mi lista</button>
+  </div>
   <button id="btnBorrar">Borrar producto</button>
   <button data-ir="cuenta">Regresar</button>
 </section>
@@ -373,9 +377,10 @@ function editar(producto, codigo) {
   actual = producto;
   codigoNuevo = codigo;
   const codigos = producto ? producto.codigos.join(", ") : codigo;
+  mostrarCodigos();
   ver("tituloEditar").textContent = producto ? "Cambiar datos" : "Producto nuevo";
   ver("verCodigo").textContent = codigos ? "Código: " + codigos : "Sin código de barras";
-  ver("btnLigar").hidden = !!producto || !codigo || !productos.length;
+  ver("ligar").hidden = !!producto || !codigo || !productos.length;
   ver("btnBorrar").hidden = !producto;
   ver("btnBorrar").textContent = "Borrar producto";
   ver("nombre").value = producto ? producto.nombre : "";
@@ -383,6 +388,23 @@ function editar(producto, codigo) {
   FORMAS.forEach((f, i) => { ver("precio" + i).value = producto?.precios[f] ?? ""; });
   ver("error").textContent = "";
   ir("editar");
+}
+
+// Si un producto tiene varios códigos, se puede quitar el equivocado
+function mostrarCodigos() {
+  const codigos = actual && actual.codigos.length > 1 ? actual.codigos : [];
+  ver("codigos").replaceChildren(...codigos.map((c) => {
+    const li = crear("li", undefined, "fila");
+    li.style.alignItems = "center";
+    li.append(crear("span", c), boton("Quitar código", () => {
+      actual.codigos = actual.codigos.filter((x) => x !== c);
+      actual.cambio = Date.now();
+      guardar();
+      ver("verCodigo").textContent = "Código: " + actual.codigos.join(", ");
+      mostrarCodigos();
+    }));
+    return li;
+  }));
 }
 
 ver("formulario").onsubmit = (evento) => {
@@ -484,7 +506,7 @@ function juntar(recibidos) {
       p.codigos.some((c) => nuevo.codigos.includes(c)));
     if (lugar < 0) productos.push(nuevo);
     else if (nuevo.cambio > productos[lugar].cambio) {
-      nuevo.codigos = [...new Set([...productos[lugar].codigos, ...nuevo.codigos])];
+      if (nuevo.id !== productos[lugar].id) nuevo.codigos = [...new Set([...productos[lugar].codigos, ...nuevo.codigos])];
       productos[lugar] = nuevo;
     } else continue;
     cambios += 1;
