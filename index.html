@@ -2,11 +2,11 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<title>Variedades Christie</title>
+<title>Variedades Cristy</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Christie">
+<meta name="apple-mobile-web-app-title" content="Cristy">
 <meta name="theme-color" content="#c8202f">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/lilita-one@5.3.1/index.css">
 <style>
@@ -45,12 +45,23 @@ button:focus-visible, input:focus-visible { outline: 4px solid #1769aa; outline-
 
 /* Cámara */
 .camara { position: relative; height: 32vh; height: 32dvh; min-height: 170px; flex: none; background: var(--tinta); overflow: hidden; }
+.marco { pointer-events: none; }
 .camara video { width: 100%; height: 100%; object-fit: cover; display: block; }
 .marco { position: absolute; inset: 24% 14% 16%; border: 4px solid var(--amarillo); border-radius: 18px; }
 .letrero { position: absolute; left: 12px; right: 12px; bottom: 10px; padding: 8px 14px; border-radius: 12px; background: rgb(35 26 27 / .85); color: #ffffff; text-align: center; font-weight: 700; overflow-wrap: anywhere; }
 .letrero.bien { background: var(--verde); font-size: 22px; }
-#btnEncender { position: absolute; inset: 0; margin: auto; width: 240px; height: 64px; }
-#editar .camara { border-radius: 18px; height: 220px; }
+.barra { position: absolute; z-index: 1; top: 20px; left: 10px; right: 10px; display: flex; justify-content: space-between; gap: 8px; }
+.barra button { min-height: 44px; padding: 4px 13px; white-space: nowrap; font-size: 16px; border-radius: 12px; box-shadow: none; background: rgb(255 255 255 / .92); }
+.barra button[aria-pressed=true] { background: var(--amarillo); }
+#clientes { display: flex; gap: 6px; }
+.camara.apagada { height: auto; min-height: 0; padding: 20px 10px 10px; }
+.apagada video, .apagada .marco { display: none; }
+.apagada .barra, .apagada .letrero { position: static; }
+.apagada .letrero { margin-top: 8px; background: none; padding: 0; }
+.apagada .letrero.bien { background: var(--verde); padding: 8px 14px; }
+#editar .camara { border-radius: 18px; }
+#editar .camara:not(.apagada) { height: 220px; }
+#editar #clientes { display: none; }
 
 /* Cuenta */
 #lineas { list-style: none; margin: 0; padding: 12px; flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; }
@@ -73,8 +84,24 @@ button:focus-visible, input:focus-visible { outline: 4px solid #1769aa; outline-
 .formas button { min-height: 44px; padding: 4px 14px; font-size: 16px; box-shadow: inset 0 0 0 2px var(--linea); }
 .formas button[aria-pressed=true] { background: var(--tinta); color: #ffffff; box-shadow: none; }
 
+/* Botones rápidos y monto suelto */
+.rapidos { display: flex; flex-wrap: wrap; gap: 8px; }
+#lineas li.rapidos { background: none; box-shadow: none; padding: 0; }
+.rapidos button { min-height: 48px; padding: 4px 16px; background: #ffe9ac; }
+.suelto { flex: none; flex-direction: row; gap: 8px; padding: 10px 14px 0; background: #ffffff; box-shadow: 0 -3px 12px rgb(0 0 0 / .1); }
+.suelto input { min-height: 50px; }
+.suelto button { min-height: 50px; }
+
+/* Buscador de productos sin código */
+.buscador { flex: none; display: flex; gap: 8px; padding: 10px 12px 0; }
+.buscador input { min-height: 50px; }
+#opciones { flex: 1; min-height: 0; overflow-y: auto; padding: 12px; }
+#opciones li, #opciones > button { flex: none; }
+.buscando #lugarCamara, .buscando #lineas, .buscando .suelto, .buscando .total { display: none; }
+.buscando .buscador { padding-top: 24px; }
+
 /* Total */
-.total { flex: none; display: flex; align-items: center; gap: 12px; padding: 10px 14px; background: #ffffff; box-shadow: 0 -3px 12px rgb(0 0 0 / .1); }
+.total { flex: none; display: flex; align-items: center; gap: 12px; padding: 10px 14px; background: #ffffff; }
 .total div { flex: 1; min-width: 0; }
 .total strong { display: block; font-size: 34px; line-height: 1.1; white-space: nowrap; }
 
@@ -94,13 +121,40 @@ input { width: 100%; min-height: 56px; padding: 8px 14px; border: 2px solid #8c8
 .error { color: #a31515; font-weight: 700; }
 .dos { display: flex; gap: 10px; }
 .dos > * { flex: 1; }
-#resultados { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
-#resultados li { display: flex; gap: 8px; }
-#resultados li > button:first-child { flex: 1; min-width: 0; flex-direction: column; align-items: flex-start; gap: 2px; text-align: left; font-weight: 400; }
+.resultados { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.resultados li { display: flex; gap: 8px; }
+.resultados li > button:first-child { flex: 1; min-width: 0; flex-direction: column; align-items: flex-start; gap: 2px; text-align: left; font-weight: 400; }
 .billetes { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
 .billetes button { min-height: 68px; font-size: 21px; padding: 4px; }
 .vuelto { text-align: center; font-size: 22px; min-height: 96px; }
 .vuelto strong { display: block; font-size: 52px; line-height: 1.2; color: var(--verde); }
+.opcion { justify-content: flex-start; min-height: 78px; font-size: 21px; text-align: left; }
+.opcion svg { width: 34px; height: 34px; color: var(--rojo); }
+.opcion small { display: block; font-size: 16px; font-weight: 400; color: var(--gris); }
+.atras { align-self: flex-start; min-height: 44px; padding: 4px 14px; }
+.elegir { display: flex; gap: 10px; }
+.elegir button { flex: 1; box-shadow: inset 0 0 0 2px #8c8485; }
+.elegir button[aria-pressed=true] { background: var(--tinta); color: #ffffff; box-shadow: none; }
+.formas.tres { margin: 0; flex-wrap: nowrap; }
+.formas.tres button { flex: 1; min-height: 52px; font-size: 18px; background: #ffffff; }
+.formas.tres button[aria-pressed=true] { background: var(--tinta); }
+.fecha { display: flex; align-items: center; gap: 8px; }
+.fecha strong { flex: 1; text-align: center; font-size: 20px; }
+.fecha button { width: 56px; padding: 0; font-size: 26px; }
+.fecha button:disabled { opacity: .3; }
+.caja { background: var(--verde); color: #ffffff; border-radius: 20px; padding: 18px 20px; }
+.areas { display: flex; gap: 10px; }
+.areas div { flex: 1; background: #ffffff; border-radius: 16px; padding: 12px 16px; }
+.areas strong { display: block; font-size: 23px; white-space: nowrap; }
+.caja strong { display: block; font-size: 46px; line-height: 1.15; }
+#detalle, #vendidos { display: flex; flex-direction: column; gap: 8px; }
+#detalle > *, #vendidos > * { background: #ffffff; border-radius: 16px; }
+#detalle p, #vendidos p { padding: 18px; text-align: center; color: var(--gris); }
+summary { display: flex; justify-content: space-between; gap: 10px; padding: 16px; font-weight: 700; cursor: pointer; }
+details div { padding: 0 16px 10px; display: flex; justify-content: space-between; gap: 10px; }
+details > button { width: 100%; box-shadow: none; border-top: 1px solid var(--linea); border-radius: 0 0 16px 16px; }
+.periodo { display: grid; grid-template-columns: 1fr auto; gap: 6px 10px; padding: 12px 16px; text-align: left; }
+.periodo i { grid-column: 1 / -1; height: 8px; border-radius: 4px; background: var(--amarillo); }
 .grande { font-size: 44px; font-weight: 800; line-height: 1.1; }
 </style>
 </head>
@@ -113,10 +167,14 @@ input { width: 100%; min-height: 56px; padding: 8px 14px; border: 2px solid #8c8
   <symbol id="i-mas" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
   <symbol id="i-menos" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
   <symbol id="i-lapiz" viewBox="0 0 24 24"><path d="M4 20l1-5L16 4l4 4L9 19zM14 6l4 4"/></symbol>
+  <symbol id="i-puntos" viewBox="0 0 24 24"><path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="4"/></symbol>
+  <symbol id="i-caja" viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M21 20H3"/></symbol>
+  <symbol id="i-estrella" viewBox="0 0 24 24"><path d="M12 3l2.7 5.8 6.3.8-4.6 4.3 1.2 6.3L12 17.1l-5.6 3.1 1.2-6.3L3 9.6l6.3-.8z"/></symbol>
+  <symbol id="i-nube" viewBox="0 0 24 24"><path d="M7 18a4.5 4.5 0 0 1-.5-9A6 6 0 0 1 18 10a4 4 0 0 1 0 8zM12 21v-8M9 15.5l3-3 3 3"/></symbol>
 </svg>
 
 <div id="app">
-<header>Variedades Christie</header>
+<header>Variedades Cristy</header>
 <div class="toldo"></div>
 
 <!-- ===== 2. PANTALLAS (solo se ve una a la vez) ===== -->
@@ -127,10 +185,22 @@ input { width: 100%; min-height: 56px; padding: 8px 14px; border: 2px solid #8c8
       <video id="video" playsinline muted></video>
       <div class="marco"></div>
       <p class="letrero" id="letrero" role="status">Abriendo la cámara…</p>
-      <button class="amarillo" id="btnEncender" type="button" hidden><svg><use href="#i-escanear"/></svg>Encender cámara</button>
+      <div class="barra">
+        <div id="clientes"></div>
+        <button id="btnCamara" type="button">Apagar</button>
+      </div>
     </div>
   </div>
+  <div class="buscador">
+    <input id="sinCodigo" type="search" placeholder="Productos sin código" aria-label="Buscar producto por nombre" autocomplete="off">
+    <button id="btnCerrarBuscador" type="button" hidden>Cerrar</button>
+  </div>
+  <div id="opciones" class="resultados" hidden></div>
   <ul id="lineas"></ul>
+  <form class="suelto" id="formaSuelta">
+    <input id="monto" inputmode="decimal" autocomplete="off" placeholder="Monto suelto" aria-label="Monto suelto">
+    <button class="amarillo" type="submit">Sumar</button>
+  </form>
   <div class="total">
     <div>Total<strong id="total">L 0.00</strong></div>
     <button id="btnCobrar" class="verde" type="button">COBRAR</button>
@@ -141,7 +211,7 @@ input { width: 100%; min-height: 56px; padding: 8px 14px; border: 2px solid #8c8
   <h1>Buscar producto</h1>
   <input id="texto" type="search" placeholder="Escriba el nombre" aria-label="Nombre del producto" autocomplete="off">
   <button class="amarillo" id="btnNuevo" type="button"><svg><use href="#i-mas"/></svg>Producto nuevo</button>
-  <ul id="resultados"></ul>
+  <ul id="resultados" class="resultados"></ul>
 </section>
 
 <section id="editar" class="pagina" hidden>
@@ -153,9 +223,14 @@ input { width: 100%; min-height: 56px; padding: 8px 14px; border: 2px solid #8c8
   </div>
   <form id="formulario">
     <label>Nombre<input id="nombre" autocomplete="off"></label>
+    <div>
+      <p><b>¿De qué área es?</b></p>
+      <div class="elegir" id="area"></div>
+    </div>
     <label>¿Dónde está?<input id="lugar" autocomplete="off" placeholder="Estante 3, arriba"></label>
     <p>Llene solo los precios que use:</p>
     <div class="precios" id="precios"></div>
+    <button id="btnRapido" type="button"></button>
     <p class="error" id="error" role="alert"></p>
     <button class="verde" type="submit">GUARDAR</button>
   </form>
@@ -168,18 +243,74 @@ input { width: 100%; min-height: 56px; padding: 8px 14px; border: 2px solid #8c8
 <section id="cobro" class="pagina" hidden>
   <p>Total a cobrar</p>
   <p class="grande" id="totalCobro"></p>
+  <p id="parteFerreteria"></p>
   <h1>¿Con cuánto le pagaron?</h1>
   <div class="billetes" id="billetes"></div>
   <label>Otra cantidad<input id="otraCantidad" inputmode="decimal" autocomplete="off" placeholder="0.00"></label>
   <p class="vuelto" id="vuelto" role="status"></p>
-  <button class="verde" id="btnSiguiente" type="button">SIGUIENTE CLIENTE</button>
+  <p class="error" id="errorVenta" role="alert"></p>
+  <button class="verde" id="btnGuardarVenta" type="button">GUARDAR VENTA</button>
   <button id="btnRegresar" type="button">Regresar a la cuenta</button>
 </section>
 
+<section id="mas" class="pagina" hidden>
+  <h1>Más opciones</h1>
+  <button class="opcion" data-ir="caja" type="button"><svg><use href="#i-caja"/></svg><span>Contabilidad<small>Ventas del día, del mes y del año</small></span></button>
+  <button class="opcion" data-ir="masVendido" type="button"><svg><use href="#i-estrella"/></svg><span>Lo más vendido<small>Los productos que más salen</small></span></button>
+  <button class="opcion" data-ir="lista" type="button"><svg><use href="#i-lista"/></svg><span>Lista de precios<small>Pasar los precios a otro celular</small></span></button>
+  <button class="opcion" data-ir="copia" type="button"><svg><use href="#i-nube"/></svg><span>Copia de seguridad<small id="estadoCopia"></small></span></button>
+  <p class="chico" id="sinInternet"></p>
+</section>
+
+<section id="caja" class="pagina" hidden>
+  <button class="atras" data-ir="mas" type="button">‹ Más opciones</button>
+  <div class="formas tres" id="periodos">
+    <button data-periodo="dia" type="button">Día</button>
+    <button data-periodo="mes" type="button">Mes</button>
+    <button data-periodo="anio" type="button">Año</button>
+  </div>
+  <div class="fecha">
+    <button id="btnAntes" type="button" aria-label="Anterior">‹</button>
+    <strong id="verFecha"></strong>
+    <button id="btnDespues" type="button" aria-label="Siguiente">›</button>
+  </div>
+  <div class="caja"><span id="tituloCaja"></span><strong id="totalCaja"></strong><span id="numeroVentas"></span></div>
+  <div class="areas">
+    <div>Pulpería<strong id="totalPulperia"></strong></div>
+    <div>Ferretería<strong id="totalFerreteria"></strong></div>
+  </div>
+  <p class="chico">El día cierra a las 4 de la mañana.</p>
+  <label id="elegirDia">Ver otro día<input id="otroDia" type="date"></label>
+  <div id="detalle"></div>
+</section>
+
+<section id="masVendido" class="pagina" hidden>
+  <button class="atras" data-ir="mas" type="button">‹ Más opciones</button>
+  <h1>Lo más vendido</h1>
+  <div class="formas tres" id="rangos">
+    <button data-rango="dia" type="button">Hoy</button>
+    <button data-rango="mes" type="button">Este mes</button>
+    <button data-rango="anio" type="button">Este año</button>
+  </div>
+  <div id="vendidos"></div>
+</section>
+
+<section id="copia" class="pagina" hidden>
+  <button class="atras" data-ir="mas" type="button">‹ Más opciones</button>
+  <h1>Copia de seguridad</h1>
+  <p>Crea un archivo con todos los productos y ventas. Guárdelo <b>fuera de este celular</b>: en Google Drive, iCloud, correo o WhatsApp.</p>
+  <p id="ultimaCopia"></p>
+  <button class="verde" id="btnCopia" type="button">Guardar copia</button>
+  <button id="btnRecuperar" type="button">Recuperar una copia</button>
+  <input id="archivoCopia" type="file" accept=".txt,text/plain" hidden>
+  <p id="mensajeCopia" role="status"></p>
+</section>
+
 <section id="lista" class="pagina" hidden>
+  <button class="atras" data-ir="mas" type="button">‹ Más opciones</button>
   <h1>Lista de precios</h1>
   <p id="cuantos"></p>
-  <p>Envíe la lista para guardar una copia o para pasarla a otro celular.</p>
+  <p>Pasa los productos y precios a otro celular. Las ventas no se envían.</p>
   <button class="verde" id="btnEnviar" type="button">Enviar la lista</button>
   <button id="btnRecibir" type="button">Recibir una lista</button>
   <input id="archivo" type="file" accept=".txt,text/plain" hidden>
@@ -189,7 +320,7 @@ input { width: 100%; min-height: 56px; padding: 8px 14px; border: 2px solid #8c8
 <nav>
   <button data-ir="vender" type="button"><svg><use href="#i-escanear"/></svg>Vender</button>
   <button data-ir="buscar" type="button"><svg><use href="#i-buscar"/></svg>Buscar</button>
-  <button data-ir="lista" type="button"><svg><use href="#i-lista"/></svg>Lista</button>
+  <button data-ir="mas" type="button"><svg><use href="#i-puntos"/></svg>Más</button>
 </nav>
 </div>
 
@@ -199,13 +330,20 @@ input { width: 100%; min-height: 56px; padding: 8px 14px; border: 2px solid #8c8
 <script>
 // ===== 3. DATOS =====
 const FORMAS = ["Unidad", "Caja", "Libra", "Media libra"];
+const AREAS = ["Pulpería", "Ferretería"];
+const MAXIMO = 5;   // clientes al mismo tiempo
 const BILLETES = [20, 50, 100, 200, 500];
 
 let productos = leer("productos", []);   // todos los precios
-let cuenta = leer("cuenta", []);         // lo que lleva el cliente
+let clientes = leer("clientes", [{ numero: 1, lineas: leer("cuenta", []) }]);   // cuentas abiertas
+let cliente = 0;                         // cuál de las cuentas se está viendo
+let cuenta = clientes[0].lineas;         // lo que lleva ese cliente
 let actual = null;                       // producto que se está cambiando
 let codigos = [];                        // códigos del producto que se está cambiando
 let regreso = "vender";                  // a dónde volver después de guardar
+
+// Los borrados se conservan marcados, para que una copia vieja no los regrese
+const activos = () => productos.filter((p) => !p.borrado);
 
 function leer(nombre, vacio) {
   try { return JSON.parse(localStorage.getItem(nombre)) || vacio; }
@@ -215,14 +353,16 @@ function leer(nombre, vacio) {
 function guardar() {
   try {
     localStorage.setItem("productos", JSON.stringify(productos));
-    localStorage.setItem("cuenta", JSON.stringify(cuenta));
+    clientes[cliente].lineas = cuenta;
+    localStorage.setItem("clientes", JSON.stringify(clientes));
     return true;
   } catch { return false; }
 }
 
 // ===== 4. AYUDAS =====
 const ver = (id) => document.getElementById(id);
-const dinero = (n) => "L " + n.toFixed(2);
+const dinero = (n) => "L " + n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const areaDe = (x) => x.area || AREAS[0];   // sin área cuenta como Pulpería
 const formasDe = (p) => FORMAS.filter((f) => p.precios[f]);
 
 function crear(etiqueta, texto, clase) {
@@ -252,21 +392,29 @@ function leerPrecio(texto) {
   return /^\d+(\.\d{1,2})?$/.test(t) && Number(t) > 0 ? Number(t) : null;
 }
 
+const nuevoId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+
 // Quita tildes y mayúsculas: "Azúcar" y "azucar" son iguales
 const simple = (t) => t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
 
 function ir(pantalla) {
   apagarCamara();
+  cerrarBuscador();
   for (const s of document.querySelectorAll("section")) s.hidden = s.id !== pantalla;
   for (const b of document.querySelectorAll("nav button")) {
-    if (b.dataset.ir === pantalla) b.setAttribute("aria-current", "page");
+    const parte = ["caja", "lista", "copia", "masVendido"].includes(pantalla) ? "mas" : pantalla;
+    if (b.dataset.ir === parte) b.setAttribute("aria-current", "page");
     else b.removeAttribute("aria-current");
   }
   ver(pantalla).scrollTop = 0;
-  if (pantalla === "vender") { mostrarCuenta(); encenderCamara("lugarCamara", productoLeido); }
+  if (pantalla === "vender") { mostrarCuenta(); prepararCamara(); }
   if (pantalla === "buscar") mostrarResultados();
+  if (pantalla === "mas" || pantalla === "copia") mostrarEstado();
+  if (pantalla === "copia") ver("mensajeCopia").textContent = "";
+  if (pantalla === "masVendido") mostrarVendidos("dia");
+  if (pantalla === "caja") { periodo = "dia"; fecha = hoy(); mostrarCaja(); }
   if (pantalla === "lista") {
-    ver("cuantos").textContent = "Productos guardados: " + productos.length;
+    ver("cuantos").textContent = "Productos guardados: " + activos().length;
     ver("mensajeLista").textContent = "";
   }
 }
@@ -287,22 +435,89 @@ function agregar(producto) {
   avisar(producto.nombre + "  " + dinero(linea.valor));
 }
 
+// Monto suelto: gorras, calcetines y lo que no vale la pena guardar
+ver("formaSuelta").onsubmit = (evento) => {
+  evento.preventDefault();
+  const valor = leerPrecio(ver("monto").value);
+  if (!valor) { ver("monto").focus(); return decir("Escriba el monto. Ejemplo: 150"); }
+  const linea = { id: nuevoId(), nombre: "Varios", forma: "Unidad", valor, cantidad: 1, area: AREAS[0], suelto: true };
+  cuenta = [linea, ...cuenta];
+  ver("monto").value = "";
+  ver("monto").blur();
+  guardar();
+  mostrarCuenta(linea);
+  avisar("Varios  " + dinero(valor));
+};
+
+// ----- Varios clientes a la vez -----
+function mostrarClientes() {
+  ver("clientes").replaceChildren(...clientes.map((c, i) => {
+    const b = boton(i === cliente ? "Cliente " + c.numero : c.numero, () => cambiarCliente(i));
+    b.setAttribute("aria-pressed", i === cliente);
+    b.setAttribute("aria-label", "Cliente " + c.numero);
+    return b;
+  }));
+  if (clientes.length < MAXIMO) {
+    const mas = boton("+", nuevoCliente);
+    mas.setAttribute("aria-label", "Atender a otro cliente");
+    ver("clientes").append(mas);
+  }
+}
+
+function cambiarCliente(i) {
+  if (i === cliente) return;
+  const destino = clientes[i];
+  guardar();
+  if (!cuenta.length) clientes = clientes.filter((c, j) => j !== cliente);   // vacío: ya no hace falta
+  cliente = clientes.indexOf(destino);
+  cuenta = destino.lineas;
+  guardar();
+  mostrarCuenta();
+}
+
+function nuevoCliente() {
+  if (!cuenta.length) return decir("Este cliente todavía no lleva nada");
+  guardar();
+  let numero = 1;
+  while (clientes.some((c) => c.numero === numero)) numero += 1;
+  clientes.push({ numero, lineas: [] });
+  cambiarCliente(clientes.length - 1);
+}
+
+// Al terminar una cuenta, pasa al primer cliente que esté esperando
+function cerrarCuenta() {
+  cuenta = [];
+  if (clientes.length > 1) {
+    clientes.splice(cliente, 1);
+    cliente = 0;
+    cuenta = clientes[0].lineas;
+  } else clientes[0].numero = 1;
+  guardar();
+}
+
 function mostrarCuenta(nueva) {
+  mostrarClientes();
   ver("total").textContent = dinero(sumar());
   ver("lineas").replaceChildren(...cuenta.map((x) => crearLinea(x, x === nueva)));
   if (!cuenta.length) ver("lineas").append(crear("li", "Escanee un producto y aparece aquí, ya sumado.", "vacio"));
   else ver("lineas").append(crearVaciar());
+  const rapidos = activos().filter((p) => p.rapido).sort((a, b) => a.nombre.localeCompare(b.nombre));
+  if (rapidos.length) {
+    const fila = crear("li", undefined, "rapidos");
+    fila.append(...rapidos.map((p) => boton(p.nombre, () => agregar(p))));
+    ver("lineas").prepend(fila);
+  }
   if (nueva) ver("lineas").scrollTop = 0;
 }
 
 function crearLinea(x, esNueva) {
-  const producto = productos.find((p) => p.id === x.id);
+  const producto = activos().find((p) => p.id === x.id);
   const li = crear("li", undefined, esNueva ? "nuevo" : "");
 
   const arriba = crear("div", undefined, "arriba");
   const datos = crear("div");
   const lugar = producto?.lugar ? " · " + producto.lugar : "";
-  datos.append(crear("div", x.nombre, "nombre"), crear("div", x.forma + " a " + dinero(x.valor) + lugar, "chico"));
+  datos.append(crear("div", x.nombre, "nombre"), crear("div", (x.suelto ? "Monto suelto" : x.forma) + " a " + dinero(x.valor) + lugar, "chico"));
   arriba.append(datos);
   if (producto) arriba.append(botonDibujo("lapiz", "Cambiar datos de " + x.nombre, () => editar(producto, "", "vender")));
 
@@ -356,8 +571,7 @@ function cambiarForma(x, forma, valor) {
 function crearVaciar() {
   const b = boton("Vaciar la cuenta", () => {
     if (b.textContent !== "¿Seguro? Toque otra vez") { b.textContent = "¿Seguro? Toque otra vez"; return; }
-    cuenta = [];
-    guardar();
+    cerrarCuenta();
     mostrarCuenta();
   }, "rojo");
   b.id = "btnVaciar";
@@ -373,13 +587,29 @@ let ultimo = "";           // último código aceptado
 let ultimaVez = 0;         // cuándo se vio ese código por última vez
 let usada = 0;             // cuándo se usó la cámara por última vez
 let alLeer = null;         // qué hacer con el código leído
+let sinCamara = false;     // true: la apagaron con el botón
+
+function mostrarCamara(prendida) {
+  ver("cajaCamara").classList.toggle("apagada", !prendida);
+  ver("btnCamara").textContent = prendida ? "Apagar" : "Cámara";
+}
+
+// En Vender se enciende sola, a menos que la hayan apagado
+function prepararCamara() {
+  if (!sinCamara) return encenderCamara("lugarCamara", productoLeido);
+  apagarCamara();
+  alLeer = productoLeido;
+  ver("lugarCamara").append(ver("cajaCamara"));
+  mostrarCamara(false);
+  decir("");
+}
 
 async function encenderCamara(lugar, hacer) {
   apagarCamara();
   const miTurno = turno;
   alLeer = hacer;
   ver(lugar).append(ver("cajaCamara"));
-  ver("btnEncender").hidden = true;
+  mostrarCamara(true);
   decir("Abriendo la cámara…");
   try {
     lector ??= new BarcodeDetectionAPI.BarcodeDetector({
@@ -399,7 +629,7 @@ async function encenderCamara(lugar, hacer) {
   } catch (e) {
     if (miTurno !== turno) return;
     apagarCamara();
-    ver("btnEncender").hidden = false;
+    mostrarCamara(false);
     decir(e.name === "NotAllowedError" ? "Falta el permiso de la cámara" : "No se pudo abrir la cámara (" + e.name + ")");
   }
 }
@@ -414,7 +644,7 @@ function apagarCamara() {
 async function buscarCodigo(miTurno) {
   let anterior = "";
   while (miTurno === turno) {
-    const escribiendo = document.activeElement?.matches("#lineas input");
+    const escribiendo = buscando || document.activeElement?.matches("#lineas input, #monto");
     if (!escribiendo) {
       try {
         const [hallado] = await lector.detect(recortar());
@@ -438,8 +668,8 @@ async function buscarCodigo(miTurno) {
     }
     if (Date.now() - usada > DESCANSO) {
       apagarCamara();
-      ver("btnEncender").hidden = false;
-      decir("Cámara en descanso");
+      mostrarCamara(false);
+      decir("");
       return;
     }
     await new Promise((listo) => setTimeout(listo, 100));
@@ -464,7 +694,7 @@ function recortar() {
 const arreglar = (c) => (/^0\d{12}$/.test(c) ? c.slice(1) : c);
 
 function productoLeido(codigo) {
-  const producto = productos.find((p) => p.codigos.includes(codigo));
+  const producto = activos().find((p) => p.codigos.includes(codigo));
   if (producto) agregar(producto);
   else editar(null, codigo, "vender");
 }
@@ -474,11 +704,12 @@ function decir(texto) {
   clearTimeout(reloj);
   ver("letrero").className = "letrero";
   ver("letrero").textContent = texto;
+  ver("letrero").hidden = !texto;
 }
 function avisar(texto) {
   decir("✓ " + texto);
   ver("letrero").classList.add("bien");
-  reloj = setTimeout(() => decir("Apunte al código de barras"), 2000);
+  reloj = setTimeout(() => decir(camara ? "Apunte al código de barras" : ""), 2000);
 }
 
 // Pitido corto. El celular solo lo permite después de tocar la pantalla
@@ -499,33 +730,78 @@ function sonar() {
   tono.stop(sonido.currentTime + 0.1);
 }
 
-ver("btnEncender").onclick = () => encenderCamara(ver("cajaCamara").parentNode.id, alLeer);
+ver("btnCamara").onclick = () => {
+  if (capturando) return cerrarCaptura();
+  sinCamara = !ver("cajaCamara").classList.contains("apagada");
+  prepararCamara();
+};
 
 // Al salir de la aplicación se apaga, y al volver se enciende
 document.addEventListener("visibilitychange", () => {
   if (document.hidden) apagarCamara();
-  else if (!ver("vender").hidden) encenderCamara("lugarCamara", productoLeido);
+  else if (!ver("vender").hidden) prepararCamara();
   else cerrarCaptura();
 });
 
 // ===== 7. BUSCAR =====
-function mostrarResultados() {
-  const palabras = simple(ver("texto").value).split(" ");
-  const hallados = productos
+function hallar(texto, lista) {
+  const palabras = simple(texto).split(" ");
+  return lista
     .filter((p) => palabras.every((w) => simple(p.nombre).includes(w)))
     .sort((a, b) => a.nombre.localeCompare(b.nombre))
     .slice(0, 50);
+}
+
+function crearResultado(p, alTocar) {
+  const li = crear("li");
+  const b = boton(undefined, alTocar);
+  const precios = formasDe(p).map((f) => f + " " + dinero(p.precios[f])).join(" · ");
+  b.append(crear("span", p.nombre, "nombre"), crear("span", precios || "Falta el precio"));
+  if (p.lugar) b.append(crear("span", "Está en: " + p.lugar, "chico"));
+  li.append(b);
+  return li;
+}
+
+function mostrarResultados() {
+  const hallados = hallar(ver("texto").value, activos());
   ver("resultados").replaceChildren(...hallados.map((p) => {
-    const li = crear("li");
-    const b = boton(undefined, () => { ir("vender"); agregar(p); });
-    const precios = formasDe(p).map((f) => f + " " + dinero(p.precios[f])).join(" · ");
-    b.append(crear("span", p.nombre, "nombre"), crear("span", precios || "Falta el precio"));
-    if (p.lugar) b.append(crear("span", "Está en: " + p.lugar, "chico"));
-    li.append(b, botonDibujo("lapiz", "Cambiar datos de " + p.nombre, () => editar(p, "", "buscar")));
+    const li = crearResultado(p, () => { ir("vender"); agregar(p); });
+    li.append(botonDibujo("lapiz", "Cambiar datos de " + p.nombre, () => editar(p, "", "buscar")));
     return li;
   }));
   if (!hallados.length) ver("resultados").append(crear("li", "No hay productos con ese nombre."));
 }
+
+// Buscador de la pantalla Vender, para lo que no trae código
+let buscando = false;
+
+function mostrarOpciones() {
+  buscando = true;
+  ver("vender").classList.add("buscando");
+  ver("btnCerrarBuscador").hidden = ver("opciones").hidden = false;
+  const texto = ver("sinCodigo").value.trim();
+  // Sin escribir nada, salen los que no tienen código. Al escribir, busca en todos
+  const lista = texto ? activos() : activos().filter((p) => !p.codigos.length);
+  const nuevo = boton(texto ? "Agregar \"" + texto + "\" como nuevo" : "Agregar producto sin código", () => {
+    editar(null, "", "vender");
+    ver("nombre").value = texto;
+  }, "amarillo");
+  ver("opciones").replaceChildren(
+    ...hallar(texto, lista).map((p) => crearResultado(p, () => { cerrarBuscador(); agregar(p); })), nuevo);
+}
+
+function cerrarBuscador() {
+  buscando = false;
+  usada = Date.now();
+  ver("sinCodigo").value = "";
+  ver("sinCodigo").blur();
+  ver("vender").classList.remove("buscando");
+  ver("btnCerrarBuscador").hidden = ver("opciones").hidden = true;
+}
+
+ver("sinCodigo").onfocus = mostrarOpciones;
+ver("sinCodigo").oninput = mostrarOpciones;
+ver("btnCerrarBuscador").onclick = cerrarBuscador;
 ver("texto").oninput = mostrarResultados;
 ver("btnNuevo").onclick = () => editar(null, "", "buscar");
 
@@ -541,6 +817,20 @@ ver("precios").append(...FORMAS.map((f, i) => {
   return l;
 }));
 
+let area = "";         // área elegida en el formulario
+let rapido = false;    // si sale como botón rápido
+
+function mostrarArea() {
+  ver("area").replaceChildren(...AREAS.map((a) => {
+    const b = boton(a, () => { area = a; ver("error").textContent = ""; mostrarArea(); });
+    b.setAttribute("aria-pressed", a === area);
+    return b;
+  }));
+  ver("btnRapido").textContent = "Botón rápido en Vender: " + (rapido ? "SÍ" : "NO");
+  ver("btnRapido").className = rapido ? "amarillo" : "";
+}
+ver("btnRapido").onclick = () => { rapido = !rapido; mostrarArea(); };
+
 function editar(producto, codigo, volverA) {
   ir("editar");
   actual = producto;
@@ -553,6 +843,9 @@ function editar(producto, codigo, volverA) {
   ver("lugar").value = producto ? producto.lugar : "";
   FORMAS.forEach((f, i) => { ver("precio" + i).value = producto?.precios[f] ?? ""; });
   ver("error").textContent = "";
+  area = producto?.area || "";
+  rapido = !!producto?.rapido;
+  mostrarArea();
   cerrarCaptura();
 }
 
@@ -587,7 +880,7 @@ function cerrarCaptura() {
 }
 
 function codigoCapturado(codigo) {
-  const otro = productos.find((p) => p !== actual && p.codigos.includes(codigo));
+  const otro = activos().find((p) => p !== actual && p.codigos.includes(codigo));
   ver("error").textContent = "";
   if (otro) ver("error").textContent = "Ese código ya es de " + otro.nombre + ".";
   else if (!codigos.includes(codigo)) codigos.push(codigo);
@@ -605,15 +898,16 @@ ver("formulario").onsubmit = (evento) => {
     if (!precios[f]) { ver("error").textContent = "Revise el precio de " + f + ". Ejemplo: 12.50"; return; }
   }
   if (!nombre) { ver("error").textContent = "Falta el nombre."; return; }
+  if (!area) { ver("error").textContent = "Elija el área: Pulpería o Ferretería."; return; }
   if (!Object.keys(precios).length) { ver("error").textContent = "Falta al menos un precio."; return; }
 
   const esNuevo = !actual;
-  const producto = actual || { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6) };
-  Object.assign(producto, { nombre, lugar: ver("lugar").value.trim(), codigos, precios, cambio: Date.now() });
+  const producto = actual || { id: nuevoId() };
+  Object.assign(producto, { nombre, lugar: ver("lugar").value.trim(), area, rapido, codigos, precios, borrado: false, cambio: Date.now() });
   if (esNuevo) productos.push(producto);
 
   // Si ya está en la cuenta, ahí también cambia
-  for (const x of cuenta) if (x.id === producto.id) {
+  for (const x of [...cuenta, ...clientes.flatMap((c) => c.lineas)]) if (x.id === producto.id) {
     x.nombre = nombre;
     if (precios[x.forma]) x.valor = precios[x.forma];
   }
@@ -628,8 +922,9 @@ ver("btnCancelar").onclick = () => ir(regreso);
 // Para borrar hay que tocar dos veces
 ver("btnBorrar").onclick = () => {
   if (ver("btnBorrar").textContent === "Borrar") { ver("btnBorrar").textContent = "¿Seguro?"; return; }
-  productos = productos.filter((p) => p !== actual);
-  cuenta = cuenta.filter((x) => x.id !== actual.id);
+  Object.assign(actual, { borrado: true, codigos: [], cambio: Date.now() });
+  for (const c of clientes) c.lineas = c.lineas.filter((x) => x.id !== actual.id);
+  cuenta = clientes[cliente].lineas;
   guardar();
   ir(regreso);
 };
@@ -639,8 +934,11 @@ ver("btnCobrar").onclick = () => {
   if (!cuenta.length) return decir("Primero escanee un producto");
   const total = sumar();
   ver("totalCobro").textContent = dinero(total);
+  const ferreteria = cuenta.filter((x) => areaDeLinea(x) === AREAS[1]).reduce((t, x) => t + x.valor * x.cantidad, 0);
+  ver("parteFerreteria").textContent = ferreteria ? "De ferretería, para el talonario: " + dinero(ferreteria) : "";
   ver("vuelto").replaceChildren();
   ver("otraCantidad").value = "";
+  ver("errorVenta").textContent = "";
   ver("billetes").replaceChildren(
     boton("Exacto", () => pagar(total)),
     ...BILLETES.filter((b) => b > total).map((b) => boton("L " + b, () => pagar(b))));
@@ -659,30 +957,60 @@ ver("otraCantidad").oninput = () => {
   else ver("vuelto").replaceChildren();
 };
 
-ver("btnSiguiente").onclick = () => { cuenta = []; guardar(); ir("vender"); };
+// El área sale del producto. Lo suelto siempre es Pulpería
+const areaDeLinea = (x) => areaDe(x.suelto ? x : productos.find((p) => p.id === x.id) || x);
+
+ver("btnGuardarVenta").onclick = async () => {
+  if (!cuenta.length) return;
+  const ahora = new Date();
+  const venta = {
+    id: nuevoId(), dia: hoy(), hora: ahora.toTimeString().slice(0, 5), total: Math.round(sumar() * 100) / 100,
+    lineas: cuenta.map((x) => ({
+      id: x.suelto ? "" : x.id, nombre: x.nombre, forma: x.forma, valor: x.valor, cantidad: x.cantidad, area: areaDeLinea(x),
+    })),
+    borrado: false, cambio: ahora.getTime(),
+  };
+  ver("btnGuardarVenta").disabled = true;
+  try {
+    await guardarVentas([venta]);
+    cerrarCuenta();
+    ir("vender");
+    avisar("Venta guardada  " + dinero(venta.total));
+  } catch { ver("errorVenta").textContent = "No se pudo guardar la venta. Intente otra vez."; }
+  ver("btnGuardarVenta").disabled = false;
+};
 ver("btnRegresar").onclick = () => ir("vender");
 
 // ===== 10. ENVIAR Y RECIBIR LA LISTA =====
-ver("btnEnviar").onclick = async () => {
-  const archivo = new File([JSON.stringify(productos)], "precios.txt", { type: "text/plain" });
+// Abre el menú de compartir del celular. Devuelve false si cancelan
+async function enviar(datos, nombre) {
+  const archivo = new File([JSON.stringify(datos)], nombre, { type: "text/plain" });
   if (navigator.canShare?.({ files: [archivo] })) {
-    try { await navigator.share({ files: [archivo] }); } catch { /* canceló */ }
-    return;
+    try { await navigator.share({ files: [archivo] }); return true; } catch { return false; }
   }
   const enlace = crear("a");
   enlace.href = URL.createObjectURL(archivo);
-  enlace.download = "precios.txt";
+  enlace.download = nombre;
   enlace.click();
-};
+  return true;
+}
+
+ver("btnEnviar").onclick = () => enviar(activos(), "precios.txt");
 
 ver("btnRecibir").onclick = () => ver("archivo").click();
+
+// Sirve igual para una lista de precios que para una copia completa
+function leerArchivo(texto) {
+  const datos = JSON.parse(texto);
+  return Array.isArray(datos) ? { productos: datos, ventas: [] } : datos;
+}
 
 ver("archivo").onchange = async () => {
   const [archivo] = ver("archivo").files;
   if (!archivo) return;
   let mensaje;
   try {
-    const cambios = juntar(JSON.parse(await archivo.text()));
+    const cambios = juntar(leerArchivo(await archivo.text()).productos);
     mensaje = guardar() ? "Listo. Productos nuevos o cambiados: " + cambios : "No se pudo guardar en este celular.";
   } catch { mensaje = "Ese archivo no es una lista de precios."; }
   ir("lista");
@@ -697,19 +1025,248 @@ function juntar(recibidos) {
     p.precios && Object.values(p.precios).every(Number.isFinite);
   if (!Array.isArray(recibidos) || !recibidos.every(bien)) throw new Error("lista mala");
   let cambios = 0;
-  for (const nuevo of recibidos) {
-    const lugar = productos.findIndex((p) => p.id === nuevo.id ||
-      p.codigos.some((c) => nuevo.codigos.includes(c)));
-    if (lugar < 0) productos.push(nuevo);
-    else if (nuevo.cambio > productos[lugar].cambio) productos[lugar] = nuevo;
-    else continue;
+  for (const { id, nombre, lugar, area, rapido, codigos, precios, borrado, cambio } of recibidos) {
+    const nuevo = { id, nombre, lugar, area, rapido: !!rapido, codigos, precios, borrado: !!borrado, cambio };
+    if (!recibir(nuevo)) continue;
     cambios += 1;
   }
+  unirRepetidos();
   return cambios;
 }
 
-// ===== 11. INICIO =====
-for (const b of document.querySelectorAll("nav button")) b.onclick = () => ir(b.dataset.ir);
+// Devuelve true si el producto recibido es nuevo o más reciente
+function recibir(nuevo) {
+  const mio = productos.find((p) => p.id === nuevo.id);
+  if (mio && nuevo.cambio <= mio.cambio) return false;
+  if (mio) Object.assign(mio, nuevo);
+  else productos.push(nuevo);
+  return true;
+}
+
+// Dos celulares pueden guardar el mismo código. Queda el cambio más reciente
+function unirRepetidos() {
+  const dueno = new Map();
+  const orden = activos().sort((a, b) => b.cambio - a.cambio || (a.id < b.id ? -1 : 1));
+  for (const p of orden) {
+    const otro = p.codigos.map((c) => dueno.get(c)).find(Boolean);
+    if (otro) {
+      const faltan = p.codigos.filter((c) => !dueno.has(c));
+      if (faltan.length) {
+        Object.assign(otro, { codigos: [...otro.codigos, ...faltan], cambio: Date.now() });
+      }
+      Object.assign(p, { borrado: true, codigos: [], cambio: Date.now() });
+    }
+    for (const c of (otro || p).codigos) dueno.set(c, otro || p);
+  }
+}
+
+// ===== 11. VENTAS GUARDADAS =====
+const ventas = new Map();   // todas las ventas, por su id
+
+const almacen = new Promise((listo, mal) => {
+  const pedido = indexedDB.open("tienda", 1);
+  pedido.onupgradeneeded = () => pedido.result.createObjectStore("ventas", { keyPath: "id" });
+  pedido.onsuccess = () => listo(pedido.result);
+  pedido.onerror = () => mal(pedido.error);
+});
+
+async function guardarVentas(lista) {
+  const paso = (await almacen).transaction("ventas", "readwrite");
+  for (const v of lista) paso.objectStore("ventas").put(v);
+  await new Promise((listo, mal) => { paso.oncomplete = listo; paso.onerror = paso.onabort = () => mal(paso.error); });
+  for (const v of lista) ventas.set(v.id, v);
+}
+
+async function leerVentas() {
+  const pedido = (await almacen).transaction("ventas").objectStore("ventas").getAll();
+  await new Promise((listo, mal) => { pedido.onsuccess = listo; pedido.onerror = () => mal(pedido.error); });
+  for (const v of pedido.result) if (!ventas.has(v.id)) ventas.set(v.id, v);
+}
+
+// ===== 12. CONTABILIDAD =====
+const LARGO = { dia: 10, mes: 7, anio: 4 };   // "2026-12-29", "2026-12", "2026"
+let periodo = "dia";
+let fecha = "";
+
+const dos = (n) => String(n).padStart(2, "0");
+const escribir = (d) => d.getFullYear() + "-" + dos(d.getMonth() + 1) + "-" + dos(d.getDate());
+// El día nuevo empieza a las 4 de la mañana
+const CIERRE = 4;
+function hoy() {
+  const d = new Date();
+  d.setHours(d.getHours() - CIERRE);
+  return escribir(d);
+}
+
+function comoFecha(texto) {
+  const [anio, mes = 1, dia = 1] = texto.split("-").map(Number);
+  return new Date(anio, mes - 1, dia);
+}
+
+function nombreFecha(texto) {
+  if (texto === hoy()) return "Hoy";
+  if (texto.length === 4) return texto;
+  const partes = texto.length === 7 ? { month: "long", year: "numeric" }
+    : { weekday: "short", day: "numeric", month: "short", year: "numeric" };
+  return comoFecha(texto).toLocaleDateString("es", partes);
+}
+
+function mostrarCaja() {
+  const clave = fecha.slice(0, LARGO[periodo]);
+  const lista = [...ventas.values()].filter((v) => !v.borrado && v.dia.startsWith(clave));
+  const total = lista.reduce((t, v) => t + v.total, 0);
+  ver("verFecha").textContent = nombreFecha(clave);
+  ver("tituloCaja").textContent = { dia: "Caja del día", mes: "Caja del mes", anio: "Caja del año" }[periodo];
+  ver("totalCaja").textContent = dinero(total);
+  const deArea = (a) => lista.reduce((t, v) => t + v.lineas.reduce((u, x) => u + (areaDe(x) === a ? x.valor * x.cantidad : 0), 0), 0);
+  ver("totalPulperia").textContent = dinero(deArea(AREAS[0]));
+  ver("totalFerreteria").textContent = dinero(deArea(AREAS[1]));
+  ver("numeroVentas").textContent = lista.length === 1 ? "1 venta" : lista.length + " ventas";
+  ver("btnDespues").disabled = clave >= hoy().slice(0, clave.length);
+  ver("elegirDia").hidden = periodo !== "dia";
+  ver("otroDia").max = hoy();
+  ver("otroDia").value = fecha;
+  for (const b of ver("periodos").children) b.setAttribute("aria-pressed", b.dataset.periodo === periodo);
+  ver("detalle").replaceChildren(...(periodo === "dia" ? detalleVentas(lista) : detalleGrupos(lista)));
+  if (!lista.length) ver("detalle").append(crear("p", "No hay ventas guardadas."));
+}
+
+// La hora exacta va dentro del id. Así la 1 a. m. queda después de las 11 p. m.
+const momento = (v) => parseInt(v.id.slice(0, 8), 36);
+
+// En el día: cada venta, con sus productos
+function detalleVentas(lista) {
+  return lista.sort((a, b) => momento(b) - momento(a)).map((v) => {
+    const cuadro = crear("details");
+    const titulo = crear("summary");
+    titulo.append(crear("span", v.hora), crear("span", dinero(v.total)));
+    cuadro.append(titulo, ...v.lineas.map((x) => {
+      const fila = crear("div");
+      fila.append(crear("span", x.cantidad + " × " + x.nombre + " (" + x.forma + ")"), crear("span", dinero(x.valor * x.cantidad)));
+      return fila;
+    }));
+    const anular = boton("Anular esta venta", async () => {   // hay que tocar dos veces
+      if (anular.textContent === "Anular esta venta") { anular.textContent = "¿Seguro? Toque otra vez"; return; }
+      const cambiada = { ...v, borrado: true, cambio: Date.now() };
+      try { await guardarVentas([cambiada]); } catch { anular.textContent = "No se pudo anular"; return; }
+      mostrarCaja();
+    }, "rojo");
+    cuadro.append(anular);
+    return cuadro;
+  });
+}
+
+// En el mes: cada día. En el año: cada mes. Se toca para entrar
+function detalleGrupos(lista) {
+  const largo = periodo === "mes" ? 10 : 7;
+  const sumas = new Map();
+  for (const v of lista) sumas.set(v.dia.slice(0, largo), (sumas.get(v.dia.slice(0, largo)) || 0) + v.total);
+  const mayor = Math.max(...sumas.values());
+  return [...sumas].sort((a, b) => b[0].localeCompare(a[0])).map(([clave, suma]) => {
+    const b = boton(undefined, () => {
+      periodo = periodo === "mes" ? "dia" : "mes";
+      fecha = escribir(comoFecha(clave));
+      mostrarCaja();
+    }, "periodo");
+    const barra = crear("i");
+    barra.style.width = (100 * suma / mayor) + "%";
+    b.append(crear("span", nombreFecha(clave)), crear("span", dinero(suma)), barra);
+    return b;
+  });
+}
+
+function moverFecha(cuanto) {
+  const d = comoFecha(fecha.slice(0, LARGO[periodo]));
+  if (periodo === "dia") d.setDate(d.getDate() + cuanto);
+  if (periodo === "mes") d.setMonth(d.getMonth() + cuanto);
+  if (periodo === "anio") d.setFullYear(d.getFullYear() + cuanto);
+  fecha = escribir(d);
+  mostrarCaja();
+}
+ver("btnAntes").onclick = () => moverFecha(-1);
+ver("btnDespues").onclick = () => moverFecha(1);
+ver("otroDia").onchange = () => { fecha = ver("otroDia").value || hoy(); mostrarCaja(); };
+for (const b of ver("periodos").children) b.onclick = () => { periodo = b.dataset.periodo; mostrarCaja(); };
+
+// ===== 13. LO MÁS VENDIDO =====
+function mostrarVendidos(rango) {
+  for (const b of ver("rangos").children) b.setAttribute("aria-pressed", b.dataset.rango === rango);
+  const clave = hoy().slice(0, LARGO[rango]);
+  const sumas = new Map();
+  for (const v of ventas.values()) {
+    if (v.borrado || !v.dia.startsWith(clave)) continue;
+    for (const x of v.lineas) {
+      if (x.nombre === "Varios" && !x.id) continue;   // no se sabe qué producto era
+      const llave = (x.id || x.nombre) + x.forma;
+      const suma = sumas.get(llave) || { nombre: x.nombre, forma: x.forma, cantidad: 0, dinero: 0 };
+      suma.cantidad += x.cantidad;
+      suma.dinero += x.valor * x.cantidad;
+      sumas.set(llave, suma);
+    }
+  }
+  const lista = [...sumas.values()].sort((a, b) => b.cantidad - a.cantidad || b.dinero - a.dinero).slice(0, 30);
+  ver("vendidos").replaceChildren(...lista.map((x) => {
+    const fila = crear("div", undefined, "periodo");
+    const nombre = crear("span", x.nombre, "nombre");
+    nombre.append(crear("div", x.forma + " · " + dinero(x.dinero), "chico"));
+    const barra = crear("i");
+    barra.style.width = (100 * x.cantidad / lista[0].cantidad) + "%";
+    fila.append(nombre, crear("span", x.cantidad, "subtotal"), barra);
+    return fila;
+  }));
+  if (!lista.length) ver("vendidos").append(crear("p", "No hay ventas guardadas."));
+}
+for (const b of ver("rangos").children) b.onclick = () => mostrarVendidos(b.dataset.rango);
+
+// ===== 14. COPIA DE SEGURIDAD =====
+ver("btnCopia").onclick = async () => {
+  const datos = { productos, ventas: [...ventas.values()] };
+  if (!await enviar(datos, "copia-tienda-" + hoy() + ".txt")) return;
+  try { localStorage.setItem("ultimaCopia", Date.now()); } catch { /* solo es el aviso */ }
+  mostrarEstado();
+  ver("mensajeCopia").textContent = "Copia creada. Revise que el archivo quedó guardado.";
+};
+
+ver("btnRecuperar").onclick = () => ver("archivoCopia").click();
+ver("archivoCopia").onchange = async () => {
+  const [archivo] = ver("archivoCopia").files;
+  if (!archivo) return;
+  let mensaje;
+  try {
+    const datos = leerArchivo(await archivo.text());
+    const bien = (v) => v && typeof v.id === "string" && /^\d{4}-\d\d-\d\d$/.test(v.dia) &&
+      typeof v.hora === "string" && Number.isFinite(v.total) && Array.isArray(v.lineas) && Number.isFinite(v.cambio);
+    if (!Array.isArray(datos.ventas) || !datos.ventas.every(bien)) throw new Error("copia mala");
+    await ventasListas;
+    const nuevas = datos.ventas.filter((v) => !(ventas.get(v.id)?.cambio >= v.cambio));
+    const cambios = juntar(datos.productos);
+    if (!guardar()) throw new Error("sin espacio");
+    await guardarVentas(nuevas);
+    mensaje = "Listo. Recuperados: " + cambios + " productos y " + nuevas.length + " ventas.";
+  } catch { mensaje = "No se pudo recuperar. Revise que sea el archivo correcto."; }
+  ver("mensajeCopia").textContent = mensaje;
+  ver("archivoCopia").value = "";
+};
+
+async function mostrarEstado() {
+  const ultima = leer("ultimaCopia", 0);
+  const dias = Math.floor((Date.now() - ultima) / 86400000);
+  const texto = !ultima ? "Todavía no hay ninguna copia" : dias === 0 ? "Última copia: hoy"
+    : "Última copia: hace " + dias + (dias === 1 ? " día" : " días");
+  const urge = !ultima || dias >= 7;
+  for (const id of ["estadoCopia", "ultimaCopia"]) {
+    ver(id).textContent = texto + (urge ? ". Haga una hoy" : "");
+    ver(id).style.color = urge ? "#a31515" : "";
+  }
+  let listo = false;
+  try { listo = !!navigator.serviceWorker.controller && await caches.has("tienda-1"); } catch { /* no se puede */ }
+  ver("sinInternet").textContent = listo ? "✓ Lista para abrir sin internet." : "Todavía necesita internet para abrir.";
+}
+
+// ===== 15. INICIO =====
+navigator.serviceWorker?.register("sw.js").catch(() => {});   // para abrir sin internet
+const ventasListas = leerVentas().catch(() => {});
+for (const b of document.querySelectorAll("[data-ir]")) b.onclick = () => ir(b.dataset.ir);
 navigator.storage?.persist?.();   // pide al celular no borrar los precios
 ir("vender");
 </script>
