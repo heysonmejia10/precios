@@ -28,11 +28,11 @@ section { flex: 1; min-height: 0; display: flex; flex-direction: column; }
 .pagina { overflow-y: auto; padding: 26px 16px 20px; gap: 14px; }
 
 /* Rótulo con toldo */
-header { background: var(--rojo); color: #ffffff; text-align: center; padding: calc(8px + env(safe-area-inset-top)) 12px 8px; font: 30px/1.1 "Lilita One", "Arial Black", sans-serif; }
-.toldo { height: 14px; margin-bottom: -14px; position: relative; z-index: 2; pointer-events: none; filter: drop-shadow(0 2px 2px rgb(0 0 0 / .3));
+header { background: var(--rojo); color: #ffffff; text-align: center; padding: calc(5px + env(safe-area-inset-top)) 12px 5px; font: 20px/1.1 "Lilita One", "Arial Black", sans-serif; }
+.toldo { height: 10px; margin-bottom: -10px; position: relative; z-index: 2; pointer-events: none; filter: drop-shadow(0 1px 1px rgb(0 0 0 / .3));
   background:
-    radial-gradient(circle at 16px 0, var(--rojo) 13.5px, transparent 14px) 0 0 / 64px 14px,
-    radial-gradient(circle at 16px 0, #ffffff 13.5px, transparent 14px) 32px 0 / 64px 14px; }
+    radial-gradient(circle at 11px 0, var(--rojo) 9.5px, transparent 10px) 0 0 / 44px 10px,
+    radial-gradient(circle at 11px 0, #ffffff 9.5px, transparent 10px) 22px 0 / 44px 10px; }
 
 /* Botones */
 button, input { font: inherit; }
@@ -44,70 +44,79 @@ button:focus-visible, input:focus-visible { outline: 4px solid #1769aa; outline-
 .rojo { color: #a31515; }
 
 /* Cámara */
-.camara { position: relative; height: 32vh; height: 32dvh; min-height: 170px; flex: none; background: var(--tinta); overflow: hidden; }
+.camara { position: relative; height: 30vh; height: 30dvh; min-height: 170px; flex: none; background: var(--tinta); overflow: hidden; }
 .marco { pointer-events: none; }
 .camara video { width: 100%; height: 100%; object-fit: cover; display: block; }
 .marco { position: absolute; inset: 24% 14% 16%; border: 4px solid var(--amarillo); border-radius: 18px; }
 .letrero { position: absolute; left: 12px; right: 12px; bottom: 10px; padding: 8px 14px; border-radius: 12px; background: rgb(35 26 27 / .85); color: #ffffff; text-align: center; font-weight: 700; overflow-wrap: anywhere; }
 .letrero.bien { background: var(--verde); font-size: 22px; }
-.barra { position: absolute; z-index: 1; top: 20px; left: 10px; right: 10px; display: flex; justify-content: space-between; gap: 8px; }
-.barra button { min-height: 44px; padding: 4px 13px; white-space: nowrap; font-size: 16px; border-radius: 12px; box-shadow: none; background: rgb(255 255 255 / .92); }
-.barra button[aria-pressed=true] { background: var(--amarillo); }
-#clientes { display: flex; gap: 6px; }
-.camara.apagada { height: auto; min-height: 0; padding: 20px 10px 10px; }
-.apagada video, .apagada .marco { display: none; }
-.apagada .barra, .apagada .letrero { position: static; }
-.apagada .letrero { margin-top: 8px; background: none; padding: 0; }
-.apagada .letrero.bien { background: var(--verde); padding: 8px 14px; }
-#editar .camara { border-radius: 18px; }
-#editar .camara:not(.apagada) { height: 220px; }
-#editar #clientes { display: none; }
+#btnEncender { position: absolute; inset: 0; min-height: 0; border-radius: 0; box-shadow: none; background: var(--tinta); color: #ffffff; }
+#editar .camara { border-radius: 18px; height: 220px; }
+
+/* Clientes */
+#clientes { flex: none; display: flex; gap: 6px; padding: 14px 10px 6px; background: #ffffff; }
+#clientes button { min-height: 34px; min-width: 40px; padding: 2px 12px; font-size: 16px; border-radius: 10px; background: var(--fondo); box-shadow: none; }
+#clientes button[aria-pressed=true] { background: var(--amarillo); }
+
+/* Todo esto se desplaza: al subir la lista, la cámara se esconde */
+#rollo { flex: 1; min-height: 0; overflow-y: auto; }
 
 /* Cuenta */
-#lineas { list-style: none; margin: 0; padding: 12px; flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; }
-#lineas li { background: #ffffff; border-radius: 18px; padding: 12px 14px; box-shadow: 0 2px 8px rgb(0 0 0 / .07); }
-#lineas li.nuevo { box-shadow: 0 0 0 3px var(--verde); }
-#lineas li.vacio { margin: auto 0; background: none; box-shadow: none; text-align: center; color: var(--gris); font-size: 20px; }
-.arriba, .medio { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-.nombre { font-weight: 700; font-size: 20px; overflow-wrap: anywhere; }
+#lineas { list-style: none; margin: 0; padding: 8px 10px; min-height: 100%; display: flex; flex-direction: column; gap: 6px; }
+#lineas li { background: #ffffff; border-radius: 12px; padding: 6px 8px 6px 12px; }
+#lineas li.nuevo { box-shadow: 0 0 0 2px var(--verde); }
+#lineas li.vacio { background: none; padding: 24px 12px; text-align: center; color: var(--gris); }
+.arriba, .medio { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.nombre { font-weight: 700; overflow-wrap: anywhere; }
+#lineas .nombre { flex: 1; justify-content: flex-start; text-align: left; min-height: 30px; padding: 0; background: none; box-shadow: none; line-height: 1.15; }
 .chico { font-size: 16px; color: var(--gris); }
-.subtotal { font-weight: 800; font-size: 24px; white-space: nowrap; }
-.arriba button { min-height: 48px; padding: 0 12px; box-shadow: inset 0 0 0 2px var(--linea); }
-.medio { margin-top: 8px; }
-#btnVaciar { flex: none; background: none; box-shadow: none; }
-.pasos { display: flex; align-items: center; gap: 8px; }
-.pasos button { width: 52px; min-height: 52px; padding: 0; }
-.pasos button:last-child { background: var(--verde); color: #ffffff; box-shadow: 0 3px 0 #065a30; }
-.pasos button:first-child { background: #f3d9db; color: #8f1420; box-shadow: 0 3px 0 #dcb4b8; }
-.pasos input { width: 64px; min-height: 52px; padding: 0; text-align: center; font-size: 24px; font-weight: 800; }
-.formas { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
-.formas button { min-height: 44px; padding: 4px 14px; font-size: 16px; box-shadow: inset 0 0 0 2px var(--linea); }
+.subtotal { font-weight: 800; font-size: 22px; white-space: nowrap; }
+.medio { margin-top: 2px; }
+.pasos { flex: none; display: flex; align-items: center; gap: 4px; }
+.pasos button { width: 40px; min-height: 34px; padding: 0; border-radius: 10px; box-shadow: none; }
+.pasos svg { width: 20px; height: 20px; }
+.pasos button:last-child { background: var(--verde); color: #ffffff; }
+.pasos button:first-child { background: #f3d9db; color: #8f1420; }
+.pasos input { width: 40px; min-height: 34px; padding: 0; text-align: center; font-weight: 800; border-width: 1px; border-radius: 10px; }
+.formas { display: flex; flex-wrap: wrap; gap: 4px; }
+.formas button { min-height: 34px; padding: 2px 7px; font-size: 15px; border-radius: 10px; box-shadow: inset 0 0 0 1px #b9b2b3; }
 .formas button[aria-pressed=true] { background: var(--tinta); color: #ffffff; box-shadow: none; }
 
+#btnVaciar { min-height: 40px; background: none; box-shadow: none; font-size: 16px; }
+
 /* Botones rápidos y monto suelto */
-.rapidos { display: flex; flex-wrap: wrap; gap: 8px; }
-#lineas li.rapidos { background: none; box-shadow: none; padding: 0; }
-.rapidos button { min-height: 48px; padding: 4px 16px; background: #ffe9ac; }
-.suelto { flex: none; flex-direction: row; gap: 8px; padding: 10px 14px 0; background: #ffffff; box-shadow: 0 -3px 12px rgb(0 0 0 / .1); }
-.suelto input { min-height: 50px; }
-.suelto button { min-height: 50px; }
+.rapidos { display: flex; flex-wrap: wrap; gap: 6px; }
+#lineas li.rapidos { background: none; padding: 0; }
+.rapidos button { min-height: 36px; padding: 2px 12px; font-size: 16px; border-radius: 10px; background: #ffe9ac; box-shadow: none; }
+.suelto { flex: none; flex-direction: row; gap: 6px; padding: 8px 10px 0; background: #ffffff; box-shadow: 0 -2px 8px rgb(0 0 0 / .1); }
+.suelto > * { min-height: 42px; border-radius: 12px; font-size: 16px; }
+.suelto button { padding: 4px 12px; white-space: nowrap; box-shadow: none; }
+#btnSinCodigo { flex: 1; background: var(--fondo); }
+#btnSinCodigo svg { width: 20px; height: 20px; }
+.suelto input { width: 112px; padding: 4px 10px; border-width: 1px; }
 
 /* Buscador de productos sin código */
-.buscador { flex: none; display: flex; gap: 8px; padding: 10px 12px 0; }
-.buscador input { min-height: 50px; }
-#opciones { flex: 1; min-height: 0; overflow-y: auto; padding: 12px; }
+#panel { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.buscador { flex: none; display: flex; gap: 8px; padding: 18px 12px 0; }
+.buscador input { min-height: 46px; }
+.buscador button { min-height: 46px; }
+#opciones { flex: 1; min-height: 0; overflow-y: auto; padding: 10px 12px; gap: 8px; }
 #opciones li, #opciones > button { flex: none; }
-.buscando #lugarCamara, .buscando #lineas, .buscando .suelto, .buscando .total { display: none; }
-.buscando .buscador { padding-top: 24px; }
+#opciones li > button { min-height: 48px; padding: 6px 14px; }
+.buscando > :not(#panel) { display: none; }
+
+/* Avisos cortos */
+#nota { position: fixed; z-index: 5; left: 50%; bottom: 190px; transform: translateX(-50%); width: max-content; max-width: 88vw; padding: 10px 18px; border-radius: 12px; background: var(--tinta); color: #ffffff; font-weight: 700; text-align: center; }
 
 /* Total */
-.total { flex: none; display: flex; align-items: center; gap: 12px; padding: 10px 14px; background: #ffffff; }
-.total div { flex: 1; min-width: 0; }
-.total strong { display: block; font-size: 34px; line-height: 1.1; white-space: nowrap; }
+.total { flex: none; display: flex; align-items: center; gap: 10px; padding: 6px 10px 8px 14px; background: #ffffff; }
+.total div { flex: 1; min-width: 0; display: flex; align-items: baseline; gap: 8px; }
+.total strong { font-size: 30px; line-height: 1.1; white-space: nowrap; }
+.total .verde { min-height: 48px; font-size: 20px; box-shadow: none; }
 
 /* Menú de abajo */
-nav { flex: none; display: flex; background: #ffffff; border-top: 1px solid var(--linea); padding: 4px 8px calc(4px + env(safe-area-inset-bottom)); }
-nav button { flex: 1; flex-direction: column; gap: 2px; min-height: 58px; padding: 4px; font-size: 15px; box-shadow: none; background: none; color: var(--gris); }
+nav { flex: none; display: flex; background: #ffffff; border-top: 1px solid var(--linea); padding: 2px 8px calc(2px + env(safe-area-inset-bottom)); }
+nav button { flex: 1; flex-direction: column; gap: 0; min-height: 50px; padding: 2px; font-size: 14px; box-shadow: none; background: none; color: var(--gris); }
 nav button[aria-current=page] { color: var(--rojo); }
 
 /* Formularios y listas */
@@ -136,7 +145,7 @@ input { width: 100%; min-height: 56px; padding: 8px 14px; border: 2px solid #8c8
 .elegir button { flex: 1; box-shadow: inset 0 0 0 2px #8c8485; }
 .elegir button[aria-pressed=true] { background: var(--tinta); color: #ffffff; box-shadow: none; }
 .formas.tres { margin: 0; flex-wrap: nowrap; }
-.formas.tres button { flex: 1; min-height: 52px; font-size: 18px; background: #ffffff; }
+.formas.tres button { flex: 1; min-height: 46px; font-size: 17px; background: #ffffff; }
 .formas.tres button[aria-pressed=true] { background: var(--tinta); }
 .fecha { display: flex; align-items: center; gap: 8px; }
 .fecha strong { flex: 1; text-align: center; font-size: 20px; }
@@ -180,30 +189,33 @@ details > button { width: 100%; box-shadow: none; border-top: 1px solid var(--li
 <!-- ===== 2. PANTALLAS (solo se ve una a la vez) ===== -->
 
 <section id="vender">
-  <div id="lugarCamara">
-    <div class="camara" id="cajaCamara">
-      <video id="video" playsinline muted></video>
-      <div class="marco"></div>
-      <p class="letrero" id="letrero" role="status">Abriendo la cámara…</p>
-      <div class="barra">
-        <div id="clientes"></div>
-        <button id="btnCamara" type="button">Apagar</button>
+  <div id="clientes"></div>
+  <div id="rollo">
+    <div id="lugarCamara">
+      <div class="camara" id="cajaCamara">
+        <video id="video" playsinline muted></video>
+        <div class="marco"></div>
+        <p class="letrero" id="letrero" role="status"></p>
+        <button id="btnEncender" type="button" hidden></button>
       </div>
     </div>
+    <ul id="lineas"></ul>
   </div>
-  <div class="buscador">
-    <input id="sinCodigo" type="search" placeholder="Productos sin código" aria-label="Buscar producto por nombre" autocomplete="off">
-    <button id="btnCerrarBuscador" type="button" hidden>Cerrar</button>
-  </div>
-  <div id="opciones" class="resultados" hidden></div>
-  <ul id="lineas"></ul>
   <form class="suelto" id="formaSuelta">
-    <input id="monto" inputmode="decimal" autocomplete="off" placeholder="Monto suelto" aria-label="Monto suelto">
+    <button id="btnSinCodigo" type="button"><svg><use href="#i-buscar"/></svg>Sin código</button>
+    <input id="monto" inputmode="decimal" autocomplete="off" placeholder="Monto" aria-label="Monto suelto">
     <button class="amarillo" type="submit">Sumar</button>
   </form>
   <div class="total">
     <div>Total<strong id="total">L 0.00</strong></div>
     <button id="btnCobrar" class="verde" type="button">COBRAR</button>
+  </div>
+  <div id="panel" hidden>
+    <div class="buscador">
+      <input id="sinCodigo" type="search" placeholder="Producto sin código" aria-label="Producto sin código" autocomplete="off">
+      <button id="btnCerrarBuscador" type="button">Cerrar</button>
+    </div>
+    <div id="opciones" class="resultados"></div>
   </div>
 </section>
 
@@ -317,6 +329,7 @@ details > button { width: 100%; box-shadow: none; border-top: 1px solid var(--li
   <p id="mensajeLista" role="status"></p>
 </section>
 
+<p id="nota" role="status" hidden></p>
 <nav>
   <button data-ir="vender" type="button"><svg><use href="#i-escanear"/></svg>Vender</button>
   <button data-ir="buscar" type="button"><svg><use href="#i-buscar"/></svg>Buscar</button>
@@ -407,7 +420,11 @@ function ir(pantalla) {
     else b.removeAttribute("aria-current");
   }
   ver(pantalla).scrollTop = 0;
-  if (pantalla === "vender") { mostrarCuenta(); prepararCamara(); }
+  if (pantalla === "vender") {
+    mostrarCuenta();
+    if (escondida) esconderCamara();
+    encenderCamara("lugarCamara", productoLeido);
+  }
   if (pantalla === "buscar") mostrarResultados();
   if (pantalla === "mas" || pantalla === "copia") mostrarEstado();
   if (pantalla === "copia") ver("mensajeCopia").textContent = "";
@@ -439,7 +456,7 @@ function agregar(producto) {
 ver("formaSuelta").onsubmit = (evento) => {
   evento.preventDefault();
   const valor = leerPrecio(ver("monto").value);
-  if (!valor) { ver("monto").focus(); return decir("Escriba el monto. Ejemplo: 150"); }
+  if (!valor) { ver("monto").focus(); return avisoCorto("Escriba el monto. Ejemplo: 150"); }
   const linea = { id: nuevoId(), nombre: "Varios", forma: "Unidad", valor, cantidad: 1, area: AREAS[0], suelto: true };
   cuenta = [linea, ...cuenta];
   ver("monto").value = "";
@@ -476,7 +493,7 @@ function cambiarCliente(i) {
 }
 
 function nuevoCliente() {
-  if (!cuenta.length) return decir("Este cliente todavía no lleva nada");
+  if (!cuenta.length) return avisoCorto("Este cliente todavía no lleva nada");
   guardar();
   let numero = 1;
   while (clientes.some((c) => c.numero === numero)) numero += 1;
@@ -507,20 +524,20 @@ function mostrarCuenta(nueva) {
     fila.append(...rapidos.map((p) => boton(p.nombre, () => agregar(p))));
     ver("lineas").prepend(fila);
   }
-  if (nueva) ver("lineas").scrollTop = 0;
+  if (nueva && escondida) esconderCamara();
 }
 
 function crearLinea(x, esNueva) {
   const producto = activos().find((p) => p.id === x.id);
   const li = crear("li", undefined, esNueva ? "nuevo" : "");
 
+  // Primera fila: nombre y precio total. Al tocar el nombre se cambian sus datos
   const arriba = crear("div", undefined, "arriba");
-  const datos = crear("div");
-  const lugar = producto?.lugar ? " · " + producto.lugar : "";
-  datos.append(crear("div", x.nombre, "nombre"), crear("div", (x.suelto ? "Monto suelto" : x.forma) + " a " + dinero(x.valor) + lugar, "chico"));
-  arriba.append(datos);
-  if (producto) arriba.append(botonDibujo("lapiz", "Cambiar datos de " + x.nombre, () => editar(producto, "", "vender")));
+  const nombre = producto
+    ? boton(x.nombre, () => editar(producto, "", "vender"), "nombre") : crear("span", x.nombre, "nombre");
+  arriba.append(nombre, crear("span", dinero(x.valor * x.cantidad), "subtotal"));
 
+  // Segunda fila: precio de uno y cantidad
   const caja = crear("input");
   caja.value = x.cantidad;
   caja.inputMode = "numeric";
@@ -532,21 +549,19 @@ function crearLinea(x, esNueva) {
     botonDibujo("menos", "Quitar uno de " + x.nombre, () => cambiarCantidad(x, x.cantidad - 1)),
     caja,
     botonDibujo("mas", "Agregar uno de " + x.nombre, () => cambiarCantidad(x, x.cantidad + 1)));
-  const medio = crear("div", undefined, "medio");
-  medio.append(pasos, crear("span", dinero(x.valor * x.cantidad), "subtotal"));
-  li.append(arriba, medio);
-
-  // Botones para elegir caja, libra o media libra
   const formas = producto ? formasDe(producto) : [];
-  if (formas.length > 1) {
-    const fila = crear("div", undefined, "formas");
+  let precio = crear("span", (x.suelto ? "Monto suelto" : x.forma) + " a " + dinero(x.valor), "chico");
+  if (formas.length > 1) {   // botones para elegir caja, libra o media libra
+    precio = crear("div", undefined, "formas");
     for (const f of formas) {
-      const b = boton(f, () => cambiarForma(x, f, producto.precios[f]));
+      const b = boton(f === x.forma ? f + " " + dinero(x.valor) : f, () => cambiarForma(x, f, producto.precios[f]));
       b.setAttribute("aria-pressed", f === x.forma);
-      fila.append(b);
+      precio.append(b);
     }
-    li.append(fila);
   }
+  const medio = crear("div", undefined, "medio");
+  medio.append(precio, pasos);
+  li.append(arriba, medio);
   return li;
 }
 
@@ -587,29 +602,31 @@ let ultimo = "";           // último código aceptado
 let ultimaVez = 0;         // cuándo se vio ese código por última vez
 let usada = 0;             // cuándo se usó la cámara por última vez
 let alLeer = null;         // qué hacer con el código leído
-let sinCamara = false;     // true: la apagaron con el botón
+let escondida = false;     // true: desplazaron la lista y la cámara no se ve
+let enDescanso = false;    // true: se apagó sola por no usarla
 
-function mostrarCamara(prendida) {
-  ver("cajaCamara").classList.toggle("apagada", !prendida);
-  ver("btnCamara").textContent = prendida ? "Apagar" : "Cámara";
+// Muestra un botón sobre la cámara para volver a encenderla
+function pedirEncender(texto) {
+  ver("btnEncender").textContent = texto + ". Toque aquí para encenderla";
+  ver("btnEncender").hidden = false;
 }
 
-// En Vender se enciende sola, a menos que la hayan apagado
-function prepararCamara() {
-  if (!sinCamara) return encenderCamara("lugarCamara", productoLeido);
-  apagarCamara();
-  alLeer = productoLeido;
-  ver("lugarCamara").append(ver("cajaCamara"));
-  mostrarCamara(false);
-  decir("");
-}
+const altoCamara = () => ver("lugarCamara").offsetHeight;
+const esconderCamara = () => { ver("rollo").scrollTop = altoCamara(); };
+
+ver("rollo").onscroll = () => {
+  if (ver("vender").hidden || buscando) return;
+  escondida = ver("rollo").scrollTop > altoCamara() * 0.6;
+  if (!escondida && enDescanso) encenderCamara("lugarCamara", productoLeido);
+};
 
 async function encenderCamara(lugar, hacer) {
   apagarCamara();
   const miTurno = turno;
   alLeer = hacer;
   ver(lugar).append(ver("cajaCamara"));
-  mostrarCamara(true);
+  enDescanso = false;
+  ver("btnEncender").hidden = true;
   decir("Abriendo la cámara…");
   try {
     lector ??= new BarcodeDetectionAPI.BarcodeDetector({
@@ -629,8 +646,7 @@ async function encenderCamara(lugar, hacer) {
   } catch (e) {
     if (miTurno !== turno) return;
     apagarCamara();
-    mostrarCamara(false);
-    decir(e.name === "NotAllowedError" ? "Falta el permiso de la cámara" : "No se pudo abrir la cámara (" + e.name + ")");
+    pedirEncender(e.name === "NotAllowedError" ? "Falta el permiso de la cámara" : "No se abrió la cámara (" + e.name + ")");
   }
 }
 
@@ -644,7 +660,7 @@ function apagarCamara() {
 async function buscarCodigo(miTurno) {
   let anterior = "";
   while (miTurno === turno) {
-    const escribiendo = buscando || document.activeElement?.matches("#lineas input, #monto");
+    const escribiendo = buscando || (escondida && !capturando) || document.activeElement?.matches("#lineas input, #monto");
     if (!escribiendo) {
       try {
         const [hallado] = await lector.detect(recortar());
@@ -668,8 +684,8 @@ async function buscarCodigo(miTurno) {
     }
     if (Date.now() - usada > DESCANSO) {
       apagarCamara();
-      mostrarCamara(false);
-      decir("");
+      enDescanso = !capturando;
+      pedirEncender("Cámara en descanso");
       return;
     }
     await new Promise((listo) => setTimeout(listo, 100));
@@ -704,12 +720,19 @@ function decir(texto) {
   clearTimeout(reloj);
   ver("letrero").className = "letrero";
   ver("letrero").textContent = texto;
-  ver("letrero").hidden = !texto;
+}
+
+let relojNota = 0;
+function avisoCorto(texto) {
+  clearTimeout(relojNota);
+  ver("nota").textContent = texto;
+  ver("nota").hidden = false;
+  relojNota = setTimeout(() => { ver("nota").hidden = true; }, 2500);
 }
 function avisar(texto) {
   decir("✓ " + texto);
   ver("letrero").classList.add("bien");
-  reloj = setTimeout(() => decir(camara ? "Apunte al código de barras" : ""), 2000);
+  reloj = setTimeout(() => decir("Apunte al código de barras"), 2000);
 }
 
 // Pitido corto. El celular solo lo permite después de tocar la pantalla
@@ -730,16 +753,12 @@ function sonar() {
   tono.stop(sonido.currentTime + 0.1);
 }
 
-ver("btnCamara").onclick = () => {
-  if (capturando) return cerrarCaptura();
-  sinCamara = !ver("cajaCamara").classList.contains("apagada");
-  prepararCamara();
-};
+ver("btnEncender").onclick = () => encenderCamara(ver("cajaCamara").parentNode.id, alLeer);
 
 // Al salir de la aplicación se apaga, y al volver se enciende
 document.addEventListener("visibilitychange", () => {
   if (document.hidden) apagarCamara();
-  else if (!ver("vender").hidden) prepararCamara();
+  else if (!ver("vender").hidden) encenderCamara("lugarCamara", productoLeido);
   else cerrarCaptura();
 });
 
@@ -772,38 +791,46 @@ function mostrarResultados() {
   if (!hallados.length) ver("resultados").append(crear("li", "No hay productos con ese nombre."));
 }
 
-// Buscador de la pantalla Vender, para lo que no trae código
+// Buscador de la pantalla Vender: solo lo que no trae código
 let buscando = false;
 
-function mostrarOpciones() {
+ver("btnSinCodigo").onclick = () => {
   buscando = true;
   ver("vender").classList.add("buscando");
-  ver("btnCerrarBuscador").hidden = ver("opciones").hidden = false;
+  ver("panel").hidden = false;
+  mostrarOpciones();
+  ver("sinCodigo").focus();
+};
+
+function mostrarOpciones() {
   const texto = ver("sinCodigo").value.trim();
-  // Sin escribir nada, salen los que no tienen código. Al escribir, busca en todos
-  const lista = texto ? activos() : activos().filter((p) => !p.codigos.length);
-  const nuevo = boton(texto ? "Agregar \"" + texto + "\" como nuevo" : "Agregar producto sin código", () => {
+  const hallados = hallar(texto, activos().filter((p) => !p.codigos.length));
+  ver("opciones").replaceChildren(...hallados.map((p) => crearResultado(p, () => { cerrarBuscador(); agregar(p); })));
+  // Si existe uno con código, avisa para no guardarlo dos veces
+  const [otro] = texto ? hallar(texto, activos().filter((p) => p.codigos.length)) : [];
+  if (otro) ver("opciones").append(crear("p", otro.nombre + " tiene código: escanéelo o use Buscar.", "chico"));
+  ver("opciones").append(boton(texto ? "Agregar \"" + texto + "\" como nuevo" : "Agregar producto sin código", () => {
     editar(null, "", "vender");
     ver("nombre").value = texto;
-  }, "amarillo");
-  ver("opciones").replaceChildren(
-    ...hallar(texto, lista).map((p) => crearResultado(p, () => { cerrarBuscador(); agregar(p); })), nuevo);
+  }, "amarillo"));
 }
 
 function cerrarBuscador() {
+  const abierto = buscando;
   buscando = false;
   usada = Date.now();
   ver("sinCodigo").value = "";
   ver("sinCodigo").blur();
   ver("vender").classList.remove("buscando");
-  ver("btnCerrarBuscador").hidden = ver("opciones").hidden = true;
+  ver("panel").hidden = true;
+  if (abierto && escondida) esconderCamara();
 }
 
-ver("sinCodigo").onfocus = mostrarOpciones;
-ver("sinCodigo").oninput = mostrarOpciones;
-ver("btnCerrarBuscador").onclick = cerrarBuscador;
 ver("texto").oninput = mostrarResultados;
 ver("btnNuevo").onclick = () => editar(null, "", "buscar");
+ver("sinCodigo").oninput = mostrarOpciones;
+ver("btnCerrarBuscador").onclick = cerrarBuscador;
+ver("monto").onblur = () => scrollTo(0, 0);   // acomoda la pantalla al cerrar el teclado
 
 // ===== 8. AGREGAR Y CAMBIAR PRODUCTOS =====
 ver("precios").append(...FORMAS.map((f, i) => {
@@ -931,7 +958,7 @@ ver("btnBorrar").onclick = () => {
 
 // ===== 9. COBRAR =====
 ver("btnCobrar").onclick = () => {
-  if (!cuenta.length) return decir("Primero escanee un producto");
+  if (!cuenta.length) return avisoCorto("Primero escanee un producto");
   const total = sumar();
   ver("totalCobro").textContent = dinero(total);
   const ferreteria = cuenta.filter((x) => areaDeLinea(x) === AREAS[1]).reduce((t, x) => t + x.valor * x.cantidad, 0);
@@ -1266,7 +1293,13 @@ async function mostrarEstado() {
 // ===== 15. INICIO =====
 navigator.serviceWorker?.register("sw.js").catch(() => {});   // para abrir sin internet
 const ventasListas = leerVentas().catch(() => {});
-for (const b of document.querySelectorAll("[data-ir]")) b.onclick = () => ir(b.dataset.ir);
+for (const b of document.querySelectorAll("[data-ir]")) b.onclick = () => {
+  if (b.dataset.ir === "vender") {   // tocar Vender muestra otra vez la cámara
+    escondida = false;
+    ver("rollo").scrollTop = 0;
+  }
+  ir(b.dataset.ir);
+};
 navigator.storage?.persist?.();   // pide al celular no borrar los precios
 ir("vender");
 </script>
